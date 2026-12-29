@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3학년 과학 4단원 연쇄 보스 레이드</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Jua & Noto Sans KR (멀리서도 잘 보이는 둥근 한글 폰트) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      user-select: none;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+    }
+    .font-game {
+      font-family: 'Jua', sans-serif;
+    }
+    /* ===== 보스 캐릭터 생동감 애니메이션 모음 ===== */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1, 1); }
+      25% { transform: translateY(-7px) rotate(-1.8deg) scale(1.02, 0.98); }
+      50% { transform: translateY(-13px) rotate(0deg) scale(0.99, 1.02); }
+      75% { transform: translateY(-6px) rotate(1.8deg) scale(1.02, 0.99); }
+    }
+    .animate-float {
+      animation: float 2.6s ease-in-out infinite;
+    }
+    /* 위기(체력 40% 이하) 상태: 더 빠르고 초조하게 흔들림 */
+    @keyframes franticFloat {
+      0%, 100% { transform: translate(0, 0) rotate(-2deg) scale(1); }
+      25% { transform: translate(-4px, -10px) rotate(2.5deg) scale(1.03); }
+      50% { transform: translate(4px, -15px) rotate(-2.5deg) scale(0.97); }
+      75% { transform: translate(-3px, -7px) rotate(2deg) scale(1.02); }
+    }
+    .boss-enraged.animate-float {
+      animation: franticFloat 1.15s ease-in-out infinite;
+    }
+    /* 바닥 그림자 호흡 */
+    @keyframes shadowPulse {
+      0%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.28; }
+      50% { transform: scaleX(0.78) scaleY(0.75); opacity: 0.14; }
+    }
+    .boss-shadow {
+      animation: shadowPulse 2.6s ease-in-out infinite;
+    }
+    /* 눈 깜빡임 */
+    @keyframes eyeBlink {
+      0%, 44%, 48%, 94%, 98%, 100% { transform: scaleY(1); }
+      46%, 96% { transform: scaleY(0.08); }
+    }
+    .svg-eye-blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: eyeBlink 3.6s infinite;
+    }
+    /* 골렘 팔 & 뿔 애니메이션 */
+    @keyframes armSwingL {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(10deg); }
+    }
+    @keyframes armSwingR {
+      0%, 100% { transform: translateY(-8px) rotate(-8deg); }
+      50% { transform: translateY(3px) rotate(6deg); }
+    }
+    @keyframes hornPulse {
+      0%, 100% { filter: drop-shadow(0 0 2px #fbbf24); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 10px #f59e0b); transform: scale(1.08); }
+    }
+    .golem-arm-l { transform-box: fill-box; transform-origin: top right; animation: armSwingL 1.8s ease-in-out infinite; }
+    .golem-arm-r { transform-box: fill-box; transform-origin: top left; animation: armSwingR 1.8s ease-in-out infinite; }
+    .golem-horn { transform-box: fill-box; transform-origin: bottom center; animation: hornPulse 1.6s ease-in-out infinite; }
+
+    /* 해왕 물결 팔, 왕관, 물방울 */
+    @keyframes waveTentacleL {
+      0%, 100% { transform: rotate(-8deg) translateY(0px); }
+      50% { transform: rotate(14deg) translateY(-8px); }
+    }
+    @keyframes waveTentacleR {
+      0%, 100% { transform: rotate(8deg) translateY(-6px); }
+      50% { transform: rotate(-14deg) translateY(4px); }
+    }
+    @keyframes bubbleUp {
+      0% { transform: translateY(10px) scale(0.6); opacity: 0; }
+      30% { opacity: 0.85; }
+      100% { transform: translateY(-38px) scale(1.15); opacity: 0; }
+    }
+    .sea-arm-l { transform-box: fill-box; transform-origin: right center; animation: waveTentacleL 1.7s ease-in-out infinite; }
+    .sea-arm-r { transform-box: fill-box; transform-origin: left center; animation: waveTentacleR 1.7s ease-in-out infinite; }
+    .sea-bubble-1 { animation: bubbleUp 2.1s ease-in infinite; }
+    .sea-bubble-2 { animation: bubbleUp 2.5s ease-in 0.8s infinite; }
+    .sea-bubble-3 { animation: bubbleUp 1.9s ease-in 1.3s infinite; }
+
+    /* 소음 대마왕 음파 & 입 떨림 */
+    @keyframes soundPulseL {
+      0%, 100% { transform: translateX(0px) scale(0.92); opacity: 0.35; }
+      50% { transform: translateX(-8px) scale(1.15); opacity: 1; }
+    }
+    @keyframes soundPulseR {
+      0%, 100% { transform: translateX(0px) scale(0.92); opacity: 0.35; }
+      50% { transform: translateX(8px) scale(1.15); opacity: 1; }
+    }
+    @keyframes mouthChatter {
+      0%, 100% { transform: scaleY(0.85) scaleX(1.03); }
+      50% { transform: scaleY(1.22) scaleX(0.95); }
+    }
+    .noise-wave-l { transform-box: fill-box; transform-origin: right center; animation: soundPulseL 0.75s ease-in-out infinite; }
+    .noise-wave-r { transform-box: fill-box; transform-origin: left center; animation: soundPulseR 0.75s ease-in-out infinite; }
+    .noise-mouth { transform-box: fill-box; transform-origin: center; animation: mouthChatter 0.65s ease-in-out infinite; }
+
+    /* 병원체 군주 돌기 360도 회전 & 포자 부유 */
+    @keyframes spikeRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes sporeDrift {
+      0%, 100% { transform: translate(0, 0) scale(0.9); opacity: 0.65; }
+      50% { transform: translate(5px, -10px) scale(1.2); opacity: 1; }
+    }
+    .germ-spikes {
+      transform-origin: 100px 100px;
+      animation: spikeRotate 9s linear infinite;
+    }
+    .boss-enraged .germ-spikes {
+      animation-duration: 3.5s;
+    }
+    .germ-spore-1 { animation: sporeDrift 2s ease-in-out infinite; }
+    .germ-spore-2 { animation: sporeDrift 2.4s ease-in-out 0.7s infinite; }
+
+    /* 평상시 표정 vs 피격(아야!) 표정 전환 */
+    .boss-face-hurt { display: none; }
+    .boss-hurt .boss-face-normal,
+    .boss-ko .boss-face-normal { display: none; }
+    .boss-hurt .boss-face-hurt,
+    .boss-ko .boss-face-hurt { display: inline; }
+
+    /* 일반 피격 애니메이션 */
+    @keyframes hitShake {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); filter: brightness(1); }
+      15% { transform: translate(-20px, 8px) scale(0.88, 1.12) rotate(-10deg); filter: brightness(1.8) saturate(2) drop-shadow(0 0 16px #f43f5e); }
+      35% { transform: translate(20px, -10px) scale(1.12, 0.9) rotate(10deg); filter: sepia(1) hue-rotate(-50deg) saturate(6); }
+      55% { transform: translate(-14px, 6px) scale(0.94, 1.06) rotate(-6deg); filter: sepia(1) hue-rotate(-50deg) saturate(5); }
+      75% { transform: translate(10px, -4px) scale(1.04, 0.97) rotate(4deg); filter: brightness(1.35); }
+      100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: brightness(1); }
+    }
+    .boss-hit {
+      animation: hitShake 0.58s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+    }
+    /* 필살기(x3) 강력 피격 애니메이션 */
+    @keyframes specialHitShake {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); filter: brightness(1); }
+      12% { transform: translate(-28px, -14px) scale(0.8, 1.22) rotate(-18deg); filter: brightness(2.4) drop-shadow(0 0 24px #facc15); }
+      28% { transform: translate(28px, 12px) scale(1.22, 0.82) rotate(18deg); filter: sepia(1) hue-rotate(-50deg) saturate(8); }
+      45% { transform: translate(-22px, -10px) scale(0.88, 1.15) rotate(-14deg); filter: brightness(2) drop-shadow(0 0 22px #f43f5e); }
+      62% { transform: translate(20px, 8px) scale(1.12, 0.9) rotate(12deg); filter: sepia(1) hue-rotate(-40deg) saturate(7); }
+      80% { transform: translate(-10px, -4px) scale(0.96, 1.04) rotate(-5deg); filter: brightness(1.5); }
+      100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: brightness(1); }
+    }
+    .boss-special-hit {
+      animation: specialHitShake 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+    }
+    /* 보스 반격 돌진 애니메이션 */
+    @keyframes bossLunge {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.28) translateY(12px) rotate(-4deg); filter: drop-shadow(0 12px 18px rgba(225,29,72,0.55)); }
+      65% { transform: scale(1.22) translateY(6px) rotate(4deg); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .boss-lunge {
+      animation: bossLunge 0.55s ease-in-out !important;
+    }
+    /* 보스 격파(KO) 회전 축소 애니메이션 */
+    @keyframes bossDefeatSpin {
+      0% { transform: scale(1) rotate(0deg); opacity: 1; }
+      40% { transform: scale(1.15) rotate(-20deg); opacity: 1; filter: brightness(1.8); }
+      100% { transform: scale(0.25) rotate(540deg); opacity: 0.15; filter: grayscale(0.8); }
+    }
+    .boss-ko {
+      animation: bossDefeatSpin 0.8s ease-in forwards !important;
+    }
+
+    /* 타격 파티클(스파크/이모지) 폭발 */
+    @keyframes particleBurst {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+      70% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot)); }
+    }
+    .hit-particle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      animation: particleBurst 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* 타격 충격파 링 */
+    @keyframes shockRing {
+      0% { width: 30px; height: 30px; opacity: 0.95; border-width: 10px; }
+      100% { width: 230px; height: 230px; opacity: 0; border-width: 2px; }
+    }
+    .shockwave-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: shockRing 0.55s ease-out forwards;
+    }
+
+    /* 대사 말풍선 팝업 흔들림 */
+    @keyframes speechBounce {
+      0% { transform: scale(0.86) translateY(6px); }
+      40% { transform: scale(1.08) translateY(-4px) rotate(-1.5deg); }
+      70% { transform: scale(0.98) translateY(1px) rotate(1deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    .speech-pop {
+      animation: speechBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 데미지 숫자 팝업 */
+    @keyframes dmgPop {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.4); }
+      22% { opacity: 1; transform: translate(-50%, -32px) scale(1.25); }
+      75% { opacity: 1; transform: translate(-50%, -72px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -105px) scale(0.95); }
+    }
+    .dmg-popup {
+      animation: dmgPop 1.05s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    /* 3D 게임 버튼 스타일 */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.2) !important;
+    }
+    /* 빈칸 스타일 (v8 글씨 크기 2.5rem 그대로 유지 + 위아래 겹침 없는 슬림 여백) */
+    .blank-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 104px;
+      padding: 1px 14px;
+      margin: 2px 5px;
+      border-radius: 13px;
+      border: 3.5px dashed #94a3b8;
+      background: #ffffff;
+      color: transparent;
+      font-weight: 900;
+      line-height: 1.2 !important;
+      vertical-align: middle;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .blank-box.ox-box {
+      min-width: 78px;
+      padding: 1px 10px;
+    }
+    .blank-box.revealed {
+      border: 3.5px solid #2563eb;
+      background: #dbeafe;
+      color: #1d4ed8;
+      box-shadow: 0 2px 0 #93c5fd;
+    }
+    /* 보기 단어 칩 스타일 (v8 글씨 크기 1.96rem 그대로 유지 + 컴팩트 패딩으로 줄 수 절약) */
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 14px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid #f59e0b;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 1.96rem !important;
+      line-height: 1.25 !important;
+      box-shadow: 0 2px 0 #fcd34d;
+      transition: all 0.2s ease;
+    }
+    .word-chip.speak {
+      border-color: #6366f1;
+      color: #3730a3;
+      box-shadow: 0 2px 0 #a5b4fc;
+    }
+    .word-chip.chip-correct {
+      background: #10b981 !important;
+      border-color: #047857 !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 0 #065f46 !important;
+    }
+    .word-chip.chip-other {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #94a3b8 !important;
+      box-shadow: none !important;
+    }
+    /* 파형 바 애니메이션 */
+    @keyframes waveBounce {
+      0%, 100% { transform: scaleY(0.32); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      width: 12px;
+      height: 54px;
+      border-radius: 9999px;
+      transform-origin: center;
+      display: inline-block;
+    }
+    .wave-bar-row {
+      width: 10px;
+      height: 40px;
+      border-radius: 9999px;
+      transform-origin: center;
+      display: inline-block;
+    }
+    .wave-fast .wave-bar,
+    .wave-fast .wave-bar-row {
+      animation: waveBounce 0.22s ease-in-out infinite;
+    }
+    .wave-slow .wave-bar,
+    .wave-slow .wave-bar-row {
+      animation: waveBounce 0.9s ease-in-out infinite;
+    }
+    .wave-big .wave-bar,
+    .wave-big .wave-bar-row {
+      animation: waveBounce 0.25s ease-in-out infinite;
+    }
+    .wave-small .wave-bar,
+    .wave-small .wave-bar-row {
+      animation: waveBounce 0.55s ease-in-out infinite;
+      height: 24px;
+    }
+    /* 데스크톱/전자칠판 100vh 한 화면 고정 */
+    @media (min-width: 1024px) {
+      html, body {
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+      }
+      #game-screen {
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+      }
+      #game-screen main {
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      #game-screen section,
+      #game-screen aside {
+        min-height: 0;
+        max-height: 100%;
+      }
+    }
+    /* 폭죽 캔버스 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+    /* 모달/토스트 알림 */
+    .toast-pop {
+      animation: float 0.4s ease;
+    }
+    /* 힌트 사이드 패널 등장 효과 */
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .hint-panel-enter {
+      animation: slideInRight 0.22s ease-out forwards;
+    }
+
+    /* ===== 버전 8의 큰 글씨 크기 100% 그대로 유지 + 겹침 없는 최적 줄간격 ===== */
+    #q-title {
+      font-size: 2.5rem !important;
+      line-height: 1.2 !important;
+      word-break: keep-all;
+    }
+    #q-type-badge,
+    #q-special-badge {
+      font-size: 1.5rem !important;
+      line-height: 1.2 !important;
+      padding: 0.2rem 0.9rem !important;
+    }
+    #q-body {
+      font-size: 2.5rem !important;
+      line-height: 1.46 !important;
+      word-break: keep-all;
+    }
+    /* Tailwind text-* 고정 line-height로 인한 글씨 겹침 방지 */
+    #q-body p,
+    #q-body li,
+    #q-body div:not(.hint-img-xl):not(.hint-img-lg):not(.hint-img-md):not(.hint-img-sm),
+    #q-body span:not(.blank-box):not(.word-chip):not(.wave-bar):not(.wave-bar-row):not(.hint-img-xl):not(.hint-img-lg):not(.hint-img-md):not(.hint-img-sm) {
+      font-size: inherit;
+      line-height: 1.46 !important;
+      word-break: keep-all;
+    }
+    #q-body button {
+      font-size: 1.75rem !important;
+      line-height: 1.3 !important;
+      word-break: keep-all;
+    }
+    #q-body button span,
+    #q-body button div {
+      line-height: 1.3 !important;
+    }
+    #boss-speech {
+      font-size: 1.75rem !important;
+      line-height: 1.38 !important;
+      max-width: 100% !important;
+      word-break: keep-all;
+    }
+    #hint-panel-text {
+      font-size: 2.15rem !important;
+      line-height: 1.45 !important;
+      word-break: keep-all;
+    }
+    #stage-clear-title {
+      font-size: 3.5rem !important;
+      line-height: 1.3 !important;
+    }
+    #stage-clear-desc {
+      font-size: 2rem !important;
+      line-height: 1.5 !important;
+    }
+    #stage-unit-pill,
+    #stage-progress-pill {
+      font-size: 1.15rem !important;
+      white-space: nowrap !important;
+    }
+    .answer-note {
+      font-size: 2.25rem !important;
+      line-height: 1.42 !important;
+      word-break: keep-all;
+    }
+
+    /* ===== 디자인 레이아웃 최적화: 큰 글씨와 함께 한 화면에 쏙 들어오는 그림/아이콘 ===== */
+    .hint-img-xl {
+      font-size: 6rem !important;
+      line-height: 1.05 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hint-img-lg {
+      font-size: 5rem !important;
+      line-height: 1.05 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hint-img-md {
+      font-size: 4.2rem !important;
+      line-height: 1.05 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hint-img-sm {
+      font-size: 3.4rem !important;
+      line-height: 1.05 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hint-svg-xl {
+      width: 108px !important;
+      height: 108px !important;
+      flex-shrink: 0;
+    }
+    .hint-svg-lg {
+      width: 84px !important;
+      height: 84px !important;
+      flex-shrink: 0;
+    }
+    .hint-svg-md {
+      width: 64px !important;
+      height: 64px !important;
+      flex-shrink: 0;
+    }
+    .hint-panel-visual {
+      font-size: 3.4rem !important;
+      line-height: 1.1 !important;
+      letter-spacing: 0.05em;
+    }
+    .hint-panel-badge {
+      font-size: 1.85rem !important;
+      line-height: 1.25 !important;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+  <!-- 폭죽 효과용 캔버스 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==================== 1. 시작 화면 ==================== -->
+  <div id="start-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-3 bg-gradient-to-br from-sky-400 via-indigo-400 to-purple-500 overflow-hidden">
+    <div class="bg-white/95 backdrop-blur rounded-[2rem] shadow-2xl border-8 border-yellow-300 max-w-4xl w-full px-6 py-5 sm:px-9 sm:py-7 text-center">
+      <div class="inline-block bg-yellow-300 text-amber-900 font-game text-xl sm:text-2xl px-6 py-1.5 rounded-full mb-2.5 shadow">
+        ⚡ 초등 3학년 과학 40분 총정리 게임 ⚡
+      </div>
+      <h1 class="font-game text-4xl sm:text-6xl text-indigo-700 leading-tight mb-2 drop-shadow-sm">
+        4단원 연쇄 보스 레이드
+      </h1>
+      <p class="text-slate-600 text-lg sm:text-xl font-bold mb-4">
+        패드 없이 우리 반 모두가 힘을 합쳐 4마리의 보스를 물리치자!
+      </p>
+
+      <!-- 보스 미리보기 -->
+      <div class="grid grid-cols-4 gap-2 sm:gap-4 mb-5">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 sm:p-3">
+          <div class="text-4xl sm:text-5xl mb-1">🗿</div>
+          <div class="font-game text-sm sm:text-lg text-amber-800">물체 골렘</div>
+        </div>
+        <div class="bg-cyan-50 border-2 border-cyan-200 rounded-2xl p-2.5 sm:p-3">
+          <div class="text-4xl sm:text-5xl mb-1">🌊</div>
+          <div class="font-game text-sm sm:text-lg text-cyan-800">소금 해왕</div>
+        </div>
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-2.5 sm:p-3">
+          <div class="text-4xl sm:text-5xl mb-1">📢</div>
+          <div class="font-game text-sm sm:text-lg text-purple-800">소음 대마왕</div>
+        </div>
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-2.5 sm:p-3">
+          <div class="text-4xl sm:text-5xl mb-1">🦠</div>
+          <div class="font-game text-sm sm:text-lg text-rose-800">병원체 군주</div>
+        </div>
+      </div>
+
+      <!-- 모둠 수 선택 -->
+      <div class="mb-3.5">
+        <div class="font-game text-xl sm:text-2xl text-slate-700 mb-2.5">우리 반 모둠 수를 선택하세요!</div>
+        <div class="flex flex-wrap justify-center gap-4">
+          <button onclick="selectGroupCount(5)" id="btn-group-5"
+            class="btn-3d font-game text-2xl sm:text-3xl px-8 py-3 rounded-2xl border-4 border-emerald-600 bg-emerald-400 text-white shadow-[0_6px_0_#059669] hover:bg-emerald-500">
+            5모둠으로 시작
+          </button>
+          <button onclick="selectGroupCount(6)" id="btn-group-6"
+            class="btn-3d font-game text-2xl sm:text-3xl px-8 py-3 rounded-2xl border-4 border-sky-600 bg-sky-400 text-white shadow-[0_6px_0_#0284c7] hover:bg-sky-500">
+            6모둠으로 시작
+          </button>
+        </div>
+      </div>
+
+      <p class="text-sm sm:text-base text-slate-500 font-medium">
+        💡 팁: 교사용 전자칠판에서 진행하며, 다음 문제로 넘어가면 60초 타이머가 자동 시작됩니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 메인 게임 화면 (v8 큰 글씨 유지 + 100vh 한 화면 레이아웃) ==================== -->
+  <div id="game-screen" class="hidden flex-col h-screen max-h-screen justify-between overflow-hidden">
+    
+    <!-- 상단 HUD (초슬림 1줄 구성으로 문제 영역 높이 확보) -->
+    <header class="bg-slate-900/95 text-white px-3 sm:px-5 py-1 shadow-md border-b-2 border-yellow-400 z-30 shrink-0">
+      <div class="w-full max-w-[99vw] mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        
+        <!-- 스테이지 & 보스 HP -->
+        <div class="flex items-center gap-2.5 flex-1 min-w-[240px]">
+          <div id="hud-stage-badge" class="font-game bg-yellow-400 text-slate-900 px-2.5 py-0.5 rounded-lg text-base sm:text-lg whitespace-nowrap shadow">
+            Stage 1
+          </div>
+          <div class="flex-1 flex items-center gap-3">
+            <span id="hud-boss-name" class="font-game text-base sm:text-xl text-amber-200 truncate">뒤죽박죽 물체 골렘</span>
+            <div class="flex-1 max-w-md h-3.5 bg-slate-700 rounded-full overflow-hidden border border-slate-500 p-0.5">
+              <div id="hud-boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 via-orange-400 to-yellow-400 rounded-full transition-all duration-500" style="width: 100%;"></div>
+            </div>
+            <span id="hud-boss-hp-text" class="font-bold text-xs sm:text-sm text-rose-300 whitespace-nowrap">HP 24 / 24</span>
+          </div>
+        </div>
+
+        <!-- 우리 반 방어막 (방패 5개) -->
+        <div class="flex items-center gap-1 bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-600" title="대부분의 모둠이 틀렸을 때 하단 '방어막 -1' 버튼을 누르세요.">
+          <span class="font-game text-xs text-sky-300 mr-0.5">방어막</span>
+          <div id="hud-hearts" class="flex gap-0.5 text-base sm:text-lg">🛡️🛡️🛡️🛡️🛡️</div>
+        </div>
+
+        <!-- 타이머 & 효과음 -->
+        <div class="flex items-center gap-1.5">
+          <div id="timer-box" class="flex items-center bg-slate-800 rounded-lg border border-slate-600 px-2 py-0.5 gap-1.5 transition-colors">
+            <span id="timer-display" class="font-game text-xl sm:text-2xl text-emerald-300 w-10 text-center">60</span>
+            <button onclick="setTimer(30)" class="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded font-bold">30초</button>
+            <button onclick="setTimer(60)" class="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded font-bold">60초</button>
+            <button onclick="toggleTimer()" id="btn-timer-toggle" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-900 px-2.5 py-0.5 rounded font-bold">시작</button>
+            <button onclick="resetTimer()" class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-900 px-2 py-0.5 rounded font-bold">초기화</button>
+          </div>
+          <button onclick="toggleSound()" id="btn-sound" class="bg-slate-700 hover:bg-slate-600 border border-slate-500 px-2 py-0.5 rounded-lg text-base" title="효과음 켜기/끄기">
+            🔊
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- 중앙 무대 (최대 너비 99vw & 슬림 간격으로 큰 글씨 배치 공간 극대화) -->
+    <main class="flex-1 min-h-0 w-full max-w-[99vw] mx-auto px-1.5 sm:px-2.5 py-1.5 flex flex-col lg:flex-row gap-2 sm:gap-2.5 items-stretch overflow-hidden">
+      
+      <!-- 왼쪽: 보스 몬스터 무대 (가로 폭을 16.5%로 슬림화하여 문제 카드 가로 공간 확대) -->
+      <section id="boss-stage-card" class="lg:w-[17%] xl:w-[16.5%] shrink-0 flex flex-col justify-between bg-white/85 backdrop-blur rounded-[1.35rem] border-4 border-white shadow-lg p-2.5 sm:p-3 relative overflow-hidden transition-colors duration-300">
+        <!-- 상단 단원 & 진행도 배지 (flex 분리로 겹침 방지) -->
+        <div class="w-full flex items-center justify-between gap-1 shrink-0 z-10">
+          <div id="stage-unit-pill" class="font-game bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200 truncate">
+            01 물체와 물질
+          </div>
+          <div id="stage-progress-pill" class="font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full shrink-0">
+            1/6
+          </div>
+        </div>
+
+        <!-- 가운데: 위기 배지 + 보스 SVG -->
+        <div class="flex-1 min-h-0 flex flex-col items-center justify-center my-0.5 relative">
+          <div id="boss-status-badge" class="hidden mb-0.5 font-game text-xs sm:text-sm bg-rose-600 text-yellow-200 px-2.5 py-0.5 rounded-full shadow animate-bounce border border-yellow-300 z-10">
+            💢 체력 위기!
+          </div>
+
+          <div id="boss-danger-aura" class="hidden absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-rose-500/25 blur-xl animate-ping pointer-events-none"></div>
+
+          <div id="boss-avatar" class="animate-float w-32 h-32 sm:w-36 xl:w-40 sm:h-36 xl:h-40 max-h-[22vh] flex items-center justify-center cursor-pointer relative z-10" onclick="testBossBounce()" title="보스를 클릭해 보세요!">
+            <!-- JS에서 단원별 애니메이션 SVG 삽입 -->
+          </div>
+
+          <div class="boss-shadow w-20 sm:w-24 h-2.5 bg-slate-900/30 rounded-full -mt-1 blur-[2px] shrink-0"></div>
+
+          <div id="fx-layer" class="absolute inset-0 pointer-events-none overflow-visible z-20"></div>
+          <div id="damage-layer" class="absolute inset-0 pointer-events-none flex items-center justify-center z-30"></div>
+        </div>
+
+        <!-- 하단: 말풍선 꼬리 + 동적 대사 박스 (v8 1.75rem 유지) -->
+        <div class="relative w-full shrink-0">
+          <div id="boss-speech-tail" class="w-3 h-3 bg-slate-800 rotate-45 mx-auto -mb-1.5 transition-colors duration-200"></div>
+          <div id="boss-speech" class="bg-slate-800 text-white font-game px-2.5 py-2 rounded-xl relative text-center w-full shadow-md border-2 border-slate-700 break-keep transition-colors duration-200">
+            "크하하! 문제를 다 맞혀보거라!"
+          </div>
+        </div>
+      </section>
+
+      <!-- 가운데: 문제 카드 창 (v8의 2.5rem 큰 글씨가 여유 있게 들어가도록 패딩·하단바 슬림화) -->
+      <section class="flex-1 min-w-0 min-h-0 flex flex-col bg-white rounded-[1.35rem] border-4 border-indigo-200 shadow-xl overflow-hidden transition-all duration-200">
+        <!-- 카드 헤더 (높이 슬림화 + 제목 2.5rem 유지) -->
+        <div class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-4 py-1.5 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="q-type-badge" class="bg-yellow-300 text-slate-900 font-game rounded-full shrink-0">빈칸 퀴즈</span>
+            <h2 id="q-title" class="font-game tracking-wide truncate">1번. 물체와 물질의 뜻</h2>
+          </div>
+          <span id="q-special-badge" class="hidden bg-rose-500 text-white font-game rounded-full animate-pulse border-2 border-yellow-200 shrink-0">
+            ⚡ 필살기 미션!
+          </span>
+        </div>
+
+        <!-- 카드 본문 (v8 2.5rem 큰 글씨 유지) -->
+        <div id="q-body" class="flex-1 min-h-0 px-4 py-2 sm:px-5 sm:py-2.5 flex flex-col font-bold text-slate-700 overflow-y-auto">
+          <!-- JS에서 렌더링 -->
+        </div>
+
+        <!-- 카드 하단 통합 컨트롤 바 (교과서 힌트 보기 버튼을 이 줄에 통합하여 세로 공간 65px 확보!) -->
+        <div class="bg-slate-50 border-t-2 border-slate-200 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="prevQuestion()" class="btn-3d font-game text-base sm:text-lg bg-slate-200 hover:bg-slate-300 text-slate-700 px-3.5 py-1 rounded-xl border-b-4 border-slate-400">
+              ◀ 이전
+            </button>
+            <button onclick="revealAnswer()" id="btn-reveal" class="btn-3d font-game text-base sm:text-xl bg-amber-400 hover:bg-amber-300 text-slate-900 px-4 py-1 rounded-xl border-b-4 border-amber-600 shadow">
+              👀 정답 보기
+            </button>
+            <button onclick="toggleHint()" id="btn-hint" class="btn-3d font-game text-base sm:text-lg bg-yellow-300 hover:bg-yellow-200 text-amber-950 px-3.5 py-1 rounded-xl border-b-4 border-yellow-500 shadow inline-flex items-center gap-1">
+              💡 교과서 힌트 보기
+            </button>
+          </div>
+          <button onclick="nextQuestion()" id="btn-next" class="btn-3d font-game text-base sm:text-xl bg-indigo-500 hover:bg-indigo-400 text-white px-5 py-1 rounded-xl border-b-4 border-indigo-700 shadow">
+            다음 문제 (60초 시작) ▶
+          </button>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 교과서 힌트 사이드 패널 (v8 2.15rem 큰 글씨 그대로 유지 + 상단 시각박스 슬림 배너화로 한 화면에 100% 표시) -->
+      <aside id="hint-panel" class="hidden lg:w-[23.5%] xl:w-[23%] shrink-0 min-h-0 flex-col bg-amber-50 rounded-[1.35rem] border-4 border-yellow-400 shadow-xl overflow-hidden hint-panel-enter">
+        <div class="bg-gradient-to-r from-yellow-400 to-amber-400 text-amber-950 px-3.5 py-1.5 flex items-center justify-between shrink-0 border-b-2 border-yellow-500">
+          <div class="flex items-center gap-1.5 font-game text-xl">
+            <span>💡📖</span>
+            <span>교과서 힌트</span>
+          </div>
+          <button onclick="closeHintPanel()" class="btn-3d bg-white/90 hover:bg-white text-amber-900 font-game text-base px-2.5 py-0.5 rounded-lg border-b-2 border-amber-500 shadow">
+            ✕ 닫기
+          </button>
+        </div>
+        <div class="flex-1 min-h-0 p-2.5 flex flex-col justify-center gap-2 overflow-y-auto">
+          <!-- 슬림 가로형 시각 힌트 배너 (과도한 세로 공간 차지 해결) -->
+          <div id="hint-panel-visual-box" class="bg-white border-2 border-amber-300 rounded-xl py-1.5 px-2.5 text-center shadow-sm shrink-0">
+            <div id="hint-panel-visual" class="hint-panel-visual">📖🔍</div>
+          </div>
+          <!-- 힌트 설명 본문 (v8 2.15rem 그대로 유지!) -->
+          <div id="hint-panel-text" class="bg-white border-2 border-yellow-300 rounded-xl p-3 font-bold text-amber-950 shadow-inner break-keep">
+            <!-- JS에서 힌트 삽입 -->
+          </div>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- 하단 교사용 컨트롤 바 (초슬림 1줄 구성) -->
+    <footer class="bg-white/95 border-t-2 border-slate-300 px-3 sm:px-5 py-1 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] z-30 shrink-0">
+      <div class="w-full max-w-[99vw] mx-auto flex flex-wrap items-center justify-between gap-2">
+        
+        <!-- 모둠별 정답 토글 버튼 -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <span class="font-game text-sm sm:text-base text-slate-600 mr-0.5">정답 모둠:</span>
+          <div id="group-buttons-container" class="flex flex-wrap justify-center gap-1.5">
+            <!-- JS에서 5모둠 또는 6모둠 생성 -->
+          </div>
+        </div>
+
+        <!-- 공격 / 필살기 / 반격 버튼 -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button onclick="attackSelectedGroups()" class="btn-3d font-game text-sm sm:text-base bg-emerald-500 hover:bg-emerald-400 text-white px-3.5 py-1 rounded-xl border-b-4 border-emerald-700 shadow">
+            ⚔️ 선택 모둠 공격
+          </button>
+          <button onclick="attackAllGroups()" class="btn-3d font-game text-sm sm:text-base bg-sky-500 hover:bg-sky-400 text-white px-3.5 py-1 rounded-xl border-b-4 border-sky-700 shadow">
+            🌟 전체 정답
+          </button>
+          <button onclick="specialAttack()" class="btn-3d font-game text-sm sm:text-base bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-white px-3.5 py-1 rounded-xl border-b-4 border-rose-700 shadow">
+            🔥 필살기 (×3)
+          </button>
+          <button onclick="bossCounterAttack()" class="btn-3d font-game text-sm sm:text-base bg-slate-700 hover:bg-slate-600 text-rose-200 px-3.5 py-1 rounded-xl border-b-4 border-slate-900 shadow">
+            🛡️ 방어막 -1 (보스 반격)
+          </button>
+        </div>
+
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== 3. 스테이지 클리어 배너 ==================== -->
+  <div id="stage-clear-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-[2rem] border-8 border-yellow-300 shadow-2xl max-w-lg w-full p-8 text-center">
+      <div class="text-8xl mb-4">🎉</div>
+      <h2 id="stage-clear-title" class="font-game text-4xl text-indigo-700 mb-2">보스 격파 성공!</h2>
+      <p id="stage-clear-desc" class="text-xl font-bold text-slate-600 mb-6">다음 단원 보스가 나타났어요!</p>
+      <button onclick="goNextStage()" class="btn-3d font-game text-2xl bg-indigo-500 hover:bg-indigo-400 text-white px-8 py-4 rounded-2xl border-b-4 border-indigo-700 shadow">
+        다음 스테이지로 출동! 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 최종 엔딩 화면 (큰 글씨 유지 + 한 화면 가로 와이드 배치) ==================== -->
+  <div id="ending-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-3 overflow-hidden">
+    <div class="bg-white/95 rounded-[2rem] border-8 border-yellow-300 shadow-2xl max-w-5xl w-full px-6 py-4 sm:px-10 sm:py-6 text-center">
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-2">
+        <span class="text-4xl sm:text-5xl">🏆🎊</span>
+        <span class="bg-yellow-300 text-amber-900 font-game text-2xl sm:text-3xl px-6 py-1 rounded-full shadow">
+          4개 단원 모든 보스 격파!
+        </span>
+        <span class="text-4xl sm:text-5xl">🎊🏆</span>
+      </div>
+      <h2 class="font-game text-4xl sm:text-6xl text-indigo-700 mb-2 leading-tight">
+        3학년 과학 수호대 임명!
+      </h2>
+      <p class="text-slate-700 text-2xl sm:text-3xl font-bold mb-3.5 leading-snug break-keep">
+        우리 반 친구들 모두 정말 멋지게 활약했어요! 3학년 과학 공부를 완벽하게 마쳤습니다!
+      </p>
+
+      <!-- 1년 마무리 따뜻한 격려 메시지 카드 -->
+      <div class="bg-gradient-to-r from-amber-50 via-yellow-50 to-rose-50 border-4 border-amber-300 rounded-2xl px-5 py-3.5 sm:px-7 sm:py-4 mb-4 shadow-sm">
+        <div class="font-game text-3xl sm:text-4xl text-amber-800 mb-1.5 leading-snug break-keep">
+          🌟 1년 동안 과학 공부하느라 정말 고생 많았어요! 🌟
+        </div>
+        <p class="text-slate-700 text-xl sm:text-2xl font-bold leading-snug break-keep">
+          호기심 가득한 눈으로 실험하고, 친구들과 힘을 모아 문제를 해결한 여러분이 정말 자랑스러워요.<br>
+          4학년이 되어서도 지금처럼 멋지고 즐겁게 탐구하는 어린이가 되길 응원할게요! 👏💖
+        </p>
+      </div>
+
+      <div id="ending-score-summary" class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl px-4 py-2.5 mb-4 flex flex-wrap justify-center gap-3">
+        <!-- 모둠별 기여도(정답 횟수) 표시 -->
+      </div>
+      <button onclick="location.reload()" class="btn-3d font-game text-2xl sm:text-3xl bg-emerald-500 hover:bg-emerald-400 text-white px-9 py-2.5 rounded-2xl border-b-4 border-emerald-700 shadow-lg">
+        🔄 처음부터 다시 하기
+      </button>
+    </div>
+  </div>
+
+  <!-- 가벼운 토스트 알림 -->
+  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white font-game text-2xl px-8 py-4 rounded-2xl shadow-2xl border-4 border-yellow-300"></div>
+
+  <script>
+    /* ============================================================
+       1. 사운드 엔진 (Web Audio API 내장 - 외부 파일 불필요)
+    ============================================================ */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type, duration, vol = 0.15, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function sfxClick() { playTone(660, 'sine', 0.08, 0.12); }
+    function sfxTick(urgent = false) {
+      playTone(urgent ? 987.77 : 783.99, 'triangle', 0.11, urgent ? 0.45 : 0.3);
+    }
+    function sfxReveal() { playTone(523.25, 'triangle', 0.12, 0.15); playTone(783.99, 'triangle', 0.18, 0.15, 0.08); }
+    function sfxHit() { playTone(160, 'sawtooth', 0.18, 0.25); playTone(95, 'square', 0.22, 0.2, 0.04); }
+    function sfxSpecial() {
+      playTone(300, 'sawtooth', 0.12, 0.22);
+      playTone(450, 'sawtooth', 0.12, 0.22, 0.07);
+      playTone(120, 'square', 0.35, 0.28, 0.14);
+    }
+    function sfxWrong() { playTone(220, 'square', 0.18, 0.18); playTone(170, 'square', 0.28, 0.18, 0.14); }
+    function sfxFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => playTone(n, 'triangle', 0.28, 0.2, i * 0.11));
+    }
+
+    /* 타이머 종료 시 교실 전체에 또렷하게 울리는 큰 알람 + 음성 안내 */
+    function sfxTimeUp() {
+      if (soundEnabled) {
+        try {
+          const ctx = getAudioCtx();
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-12, ctx.currentTime);
+          comp.knee.setValueAtTime(10, ctx.currentTime);
+          comp.ratio.setValueAtTime(6, ctx.currentTime);
+          comp.connect(ctx.destination);
+
+          const blast = (freq1, freq2, startOffset, dur) => {
+            [freq1, freq2].forEach((f, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = idx === 0 ? 'sawtooth' : 'square';
+              osc.frequency.setValueAtTime(f, ctx.currentTime + startOffset);
+              gain.gain.setValueAtTime(0.75, ctx.currentTime + startOffset);
+              gain.gain.setValueAtTime(0.75, ctx.currentTime + startOffset + dur * 0.8);
+              gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + dur);
+              osc.connect(gain);
+              gain.connect(comp);
+              osc.start(ctx.currentTime + startOffset);
+              osc.stop(ctx.currentTime + startOffset + dur);
+            });
+          };
+
+          // 삐-! 삐-! 삐-! 땡땡땡! 큰 알람 패턴
+          blast(880, 1174.66, 0.0, 0.28);
+          blast(880, 1174.66, 0.34, 0.28);
+          blast(880, 1174.66, 0.68, 0.28);
+          blast(1046.5, 1318.5, 1.05, 0.75);
+        } catch (e) {}
+
+        // 브라우저 한국어 음성 합성으로 큰 소리 안내 추가
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance('시간 종료! 정답 판을 들어 주세요!');
+            utter.lang = 'ko-KR';
+            utter.volume = 1.0;
+            utter.rate = 1.05;
+            utter.pitch = 1.1;
+            setTimeout(() => window.speechSynthesis.speak(utter), 900);
+          }
+        } catch (e) {}
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) sfxClick();
+    }
+
+    /* 3단원 전용 실제 소리 합성 함수 (Web Audio API) */
+    function playSoundDemo(kind) {
+      if (!soundEnabled) {
+        showToast("상단의 🔊 효과음을 먼저 켜 주세요!");
+        return;
+      }
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+
+      if (kind === 'loud' || kind === 'soft') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        const peak = kind === 'loud' ? 0.45 : 0.06;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      } else if (kind === 'high' || kind === 'low') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(kind === 'high' ? 880 : 220, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.25, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.85);
+        triggerWave(kind);
+      } else if (kind === 'drum_soft' || kind === 'drum_loud') {
+        const isLoud = kind === 'drum_loud';
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isLoud ? 130 : 115, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + (isLoud ? 0.42 : 0.3));
+        gain.gain.setValueAtTime(isLoud ? 0.6 : 0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (isLoud ? 0.6 : 0.45));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.65);
+        triggerRowWave('drum', isLoud ? 'wave-big' : 'wave-small');
+      } else if (kind === 'glock_low' || kind === 'glock_high') {
+        const isHigh = kind === 'glock_high';
+        const freq = isHigh ? 523.25 : 261.63;
+        [freq, freq * 2].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          const vol = idx === 0 ? 0.32 : 0.1;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.9);
+        });
+        triggerRowWave('glock', isHigh ? 'wave-fast' : 'wave-slow');
+      } else if (kind === 'kalimba_high_loud' || kind === 'kalimba_low_soft') {
+        const isFirst = kind === 'kalimba_high_loud';
+        const freq = isFirst ? 783.99 : 246.94;
+        const vol = isFirst ? 0.42 : 0.09;
+        [freq, freq * 1.5].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(idx === 0 ? vol : vol * 0.25, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.82);
+        });
+        triggerRowWave('kalimba', isFirst ? 'wave-big' : 'wave-small');
+      }
+    }
+
+    function playCompareSeq(key, firstKind, secondKind) {
+      if (!soundEnabled) {
+        showToast("상단의 🔊 효과음을 먼저 켜 주세요!");
+        return;
+      }
+      playSoundDemo(firstKind);
+      setTimeout(() => playSoundDemo(secondKind), 950);
+    }
+
+    function triggerRowWave(key, cls) {
+      const box = document.getElementById(`wave-${key}`);
+      if (!box) return;
+      box.classList.remove('wave-fast', 'wave-slow', 'wave-big', 'wave-small');
+      void box.offsetWidth;
+      box.classList.add(cls);
+      clearTimeout(box._waveTimer);
+      box._waveTimer = setTimeout(() => {
+        box.classList.remove('wave-fast', 'wave-slow', 'wave-big', 'wave-small');
+      }, 850);
+    }
+
+    function triggerWave(kind) {
+      const box = document.getElementById('wave-visualizer');
+      if (!box) return;
+      box.classList.remove('wave-fast', 'wave-slow');
+      void box.offsetWidth;
+      box.classList.add(kind === 'high' ? 'wave-fast' : 'wave-slow');
+      const label = document.getElementById('wave-label');
+      if (label) {
+        label.textContent = kind === 'high' ? '빠른 떨림 (높은 소리)' : '느린 떨림 (낮은 소리)';
+      }
+      clearTimeout(box._waveTimer);
+      box._waveTimer = setTimeout(() => {
+        box.classList.remove('wave-fast', 'wave-slow');
+      }, 1100);
+    }
+
+    /* 공통 유리컵 SVG 생성 함수 (크기 클래스 지정) */
+    function glassCupSVG(sizeClass) {
+      return `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 10L20 54C20.3 56.8 22.7 59 25.5 59H38.5C41.3 59 43.7 56.8 44 54L48 10H16Z" fill="#e0f2fe" fill-opacity="0.82" stroke="#0284c7" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 22H46" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/><path d="M23 16L25 48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/><ellipse cx="32" cy="10" rx="16" ry="3.5" fill="#bae6fd" fill-opacity="0.7" stroke="#0284c7" stroke-width="3"/></svg>`;
+    }
+
+    /* ============================================================
+       2. 게임 데이터 (4개 단원 보스 & 활동지 1~6번 전체 문항)
+    ============================================================ */
+    const bossSVGs = {
+      golem: `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl overflow-visible">
+          <!-- 떠다니는 작은 바위 조각들 -->
+          <circle cx="24" cy="48" r="6" fill="#d97706" stroke="#451a03" stroke-width="2.5" class="germ-spore-1"/>
+          <rect x="166" y="38" width="11" height="11" rx="3" fill="#fbbf24" stroke="#451a03" stroke-width="2.5" class="germ-spore-2"/>
+          <!-- 빛나는 황금 크리스탈 뿔 -->
+          <polygon points="100,10 117,45 83,45" fill="#fbbf24" stroke="#451a03" stroke-width="4.5" class="golem-horn"/>
+          <!-- 움직이는 양쪽 돌주먹 팔 -->
+          <g class="golem-arm-l">
+            <rect x="14" y="72" width="30" height="60" rx="13" fill="#b45309" stroke="#451a03" stroke-width="5"/>
+            <circle cx="29" cy="122" r="9" fill="#d97706"/>
+          </g>
+          <g class="golem-arm-r">
+            <rect x="156" y="72" width="30" height="60" rx="13" fill="#b45309" stroke="#451a03" stroke-width="5"/>
+            <circle cx="171" cy="122" r="9" fill="#d97706"/>
+          </g>
+          <!-- 다리 -->
+          <rect x="63" y="148" width="29" height="34" rx="10" fill="#78350f" stroke="#451a03" stroke-width="5"/>
+          <rect x="108" y="148" width="29" height="34" rx="10" fill="#78350f" stroke="#451a03" stroke-width="5"/>
+          <!-- 몸통 -->
+          <rect x="44" y="44" width="112" height="108" rx="22" fill="#92400e" stroke="#451a03" stroke-width="6"/>
+          <path d="M52 102 L68 108 L62 122" fill="none" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="58" y="58" width="84" height="38" rx="11" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+          <!-- 평상시 얼굴 -->
+          <g class="boss-face-normal">
+            <g class="svg-eye-blink">
+              <circle cx="80" cy="77" r="9.5" fill="#1e293b"/>
+              <circle cx="120" cy="77" r="9.5" fill="#1e293b"/>
+              <circle cx="83" cy="74" r="3.2" fill="#fff"/>
+              <circle cx="123" cy="74" r="3.2" fill="#fff"/>
+              <path d="M68 66 L90 71" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+              <path d="M132 66 L110 71" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <rect x="73" y="113" width="54" height="19" rx="8" fill="#451a03"/>
+            <line x1="86" y1="113" x2="86" y2="132" stroke="#fde68a" stroke-width="3"/>
+            <line x1="100" y1="113" x2="100" y2="132" stroke="#fde68a" stroke-width="3"/>
+            <line x1="114" y1="113" x2="114" y2="132" stroke="#fde68a" stroke-width="3"/>
+          </g>
+          <!-- 피격 시 아야(> <) 얼굴 -->
+          <g class="boss-face-hurt">
+            <path d="M70 70 L88 77 L70 84" fill="none" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M130 70 L112 77 L130 84" fill="none" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="100" cy="123" rx="22" ry="15" fill="#451a03" stroke="#fca5a5" stroke-width="3"/>
+            <path d="M150 52 Q160 65 152 72 Q144 65 150 52Z" fill="#38bdf8"/>
+          </g>
+        </svg>`,
+
+      seaKing: `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl overflow-visible">
+          <!-- 보글보글 떠오르는 물방울 -->
+          <circle cx="26" cy="88" r="6" fill="#bae6fd" stroke="#0284c7" stroke-width="2" class="sea-bubble-1"/>
+          <circle cx="174" cy="82" r="7.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" class="sea-bubble-2"/>
+          <circle cx="160" cy="52" r="4.5" fill="#bae6fd" stroke="#0284c7" stroke-width="2" class="sea-bubble-3"/>
+          <!-- 출렁이는 양쪽 파도 촉수 팔 -->
+          <path d="M12 112 Q28 82 45 118" fill="none" stroke="#38bdf8" stroke-width="13" stroke-linecap="round" class="sea-arm-l"/>
+          <path d="M188 112 Q172 82 155 118" fill="none" stroke="#38bdf8" stroke-width="13" stroke-linecap="round" class="sea-arm-r"/>
+          <!-- 몸통 -->
+          <path d="M40 120 Q40 44 100 44 Q160 44 160 120 Q160 166 100 166 Q40 166 40 120Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="6"/>
+          <!-- 반짝이는 황금 왕관 -->
+          <g class="golem-horn">
+            <polygon points="63,50 78,15 100,40 122,15 137,50" fill="#fde047" stroke="#a16207" stroke-width="4.5"/>
+            <circle cx="100" cy="33" r="4.5" fill="#f43f5e"/>
+          </g>
+          <!-- 볼터치 -->
+          <circle cx="57" cy="113" r="7.5" fill="#fda4af" opacity="0.85"/>
+          <circle cx="143" cy="113" r="7.5" fill="#fda4af" opacity="0.85"/>
+          <!-- 평상시 얼굴 -->
+          <g class="boss-face-normal">
+            <g class="svg-eye-blink">
+              <circle cx="78" cy="94" r="11.5" fill="#fff"/>
+              <circle cx="122" cy="94" r="11.5" fill="#fff"/>
+              <circle cx="79" cy="94" r="6.5" fill="#0f172a"/>
+              <circle cx="121" cy="94" r="6.5" fill="#0f172a"/>
+              <circle cx="81" cy="91" r="2.5" fill="#fff"/>
+              <circle cx="123" cy="91" r="2.5" fill="#fff"/>
+            </g>
+            <path d="M74 127 Q100 148 126 127" fill="none" stroke="#e0f2fe" stroke-width="6.5" stroke-linecap="round"/>
+          </g>
+          <!-- 피격 시 아야(> <) 얼굴 -->
+          <g class="boss-face-hurt">
+            <path d="M67 86 L87 95 L67 103" fill="none" stroke="#fef08a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M133 86 L113 95 L133 103" fill="none" stroke="#fef08a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="100" cy="133" rx="19" ry="15" fill="#082f49" stroke="#bae6fd" stroke-width="4"/>
+            <path d="M150 64 Q160 78 151 85 Q143 78 150 64Z" fill="#7dd3fc"/>
+          </g>
+        </svg>`,
+
+      noiseKing: `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl overflow-visible">
+          <!-- 양옆으로 퍼져 나가는 소음 음파 -->
+          <g class="noise-wave-l">
+            <path d="M26 84 Q12 105 26 126" fill="none" stroke="#a855f7" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M14 72 Q-4 105 14 138" fill="none" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
+          </g>
+          <g class="noise-wave-r">
+            <path d="M174 84 Q188 105 174 126" fill="none" stroke="#a855f7" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M186 72 Q204 105 186 138" fill="none" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
+          </g>
+          <!-- 스피커 뿔 -->
+          <polygon points="50,65 26,22 78,48" fill="#f43f5e" stroke="#3b0764" stroke-width="4.5" class="golem-arm-l"/>
+          <polygon points="150,65 174,22 122,48" fill="#f43f5e" stroke="#3b0764" stroke-width="4.5" class="golem-arm-r"/>
+          <!-- 몸통 -->
+          <circle cx="100" cy="105" r="60" fill="#7c3aed" stroke="#3b0764" stroke-width="6"/>
+          <!-- 평상시 얼굴 -->
+          <g class="boss-face-normal">
+            <g class="svg-eye-blink">
+              <circle cx="78" cy="92" r="12.5" fill="#fef08a"/>
+              <circle cx="122" cy="92" r="12.5" fill="#fef08a"/>
+              <circle cx="79" cy="93" r="5" fill="#3b0764"/>
+              <circle cx="121" cy="93" r="5" fill="#3b0764"/>
+              <path d="M65 81 L91 92" stroke="#3b0764" stroke-width="5.5" stroke-linecap="round"/>
+              <path d="M135 81 L109 92" stroke="#3b0764" stroke-width="5.5" stroke-linecap="round"/>
+            </g>
+            <g class="noise-mouth">
+              <ellipse cx="100" cy="131" rx="28" ry="18" fill="#1e1b4b"/>
+              <path d="M78 123 L122 123" stroke="#fff" stroke-width="5" stroke-dasharray="6 4"/>
+              <ellipse cx="100" cy="139" rx="14" ry="6" fill="#fb7185"/>
+            </g>
+          </g>
+          <!-- 피격 시 아야(> <) 얼굴 -->
+          <g class="boss-face-hurt">
+            <path d="M66 84 L88 92 L66 101" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M134 84 L112 92 L134 101" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M74 134 Q87 120 100 134 Q113 148 126 134" fill="none" stroke="#fef08a" stroke-width="6" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+      germLord: `
+        <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl overflow-visible">
+          <!-- 둥둥 떠다니는 미니 세균 포자 -->
+          <circle cx="22" cy="46" r="6.5" fill="#4ade80" stroke="#14532d" stroke-width="2.5" class="germ-spore-1"/>
+          <circle cx="178" cy="150" r="7.5" fill="#a855f7" stroke="#3b0764" stroke-width="2.5" class="germ-spore-2"/>
+          <!-- 360도 빙글빙글 회전하는 바이러스 돌기 -->
+          <g class="germ-spikes">
+            <line x1="100" y1="16" x2="100" y2="184" stroke="#e11d48" stroke-width="10" stroke-linecap="round"/>
+            <line x1="16" y1="100" x2="184" y2="100" stroke="#e11d48" stroke-width="10" stroke-linecap="round"/>
+            <line x1="40" y1="40" x2="160" y2="160" stroke="#e11d48" stroke-width="10" stroke-linecap="round"/>
+            <line x1="160" y1="40" x2="40" y2="160" stroke="#e11d48" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="100" cy="16" r="11" fill="#fb7185" stroke="#881337" stroke-width="3"/>
+            <circle cx="100" cy="184" r="11" fill="#fb7185" stroke="#881337" stroke-width="3"/>
+            <circle cx="16" cy="100" r="11" fill="#fb7185" stroke="#881337" stroke-width="3"/>
+            <circle cx="184" cy="100" r="11" fill="#fb7185" stroke="#881337" stroke-width="3"/>
+            <circle cx="40" cy="40" r="9.5" fill="#fda4af" stroke="#881337" stroke-width="3"/>
+            <circle cx="160" cy="160" r="9.5" fill="#fda4af" stroke="#881337" stroke-width="3"/>
+            <circle cx="160" cy="40" r="9.5" fill="#fda4af" stroke="#881337" stroke-width="3"/>
+            <circle cx="40" cy="160" r="9.5" fill="#fda4af" stroke="#881337" stroke-width="3"/>
+          </g>
+          <!-- 중심 몸통 -->
+          <circle cx="100" cy="100" r="56" fill="#be123c" stroke="#4c0519" stroke-width="6"/>
+          <circle cx="68" cy="70" r="6" fill="#9f1239" opacity="0.6"/>
+          <circle cx="132" cy="118" r="7" fill="#9f1239" opacity="0.6"/>
+          <!-- 평상시 얼굴 -->
+          <g class="boss-face-normal">
+            <g class="svg-eye-blink">
+              <circle cx="78" cy="90" r="11" fill="#fde047"/>
+              <circle cx="122" cy="90" r="11" fill="#fde047"/>
+              <circle cx="79" cy="90" r="4.5" fill="#000"/>
+              <circle cx="121" cy="90" r="4.5" fill="#000"/>
+              <path d="M65 77 L90 85" stroke="#4c0519" stroke-width="5" stroke-linecap="round"/>
+              <path d="M135 77 L110 85" stroke="#4c0519" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <path d="M72 125 Q86 112 100 125 Q114 138 128 125" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <!-- 피격 시 아야(> <) 얼굴 -->
+          <g class="boss-face-hurt">
+            <path d="M66 82 L88 90 L66 98" fill="none" stroke="#fef08a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M134 82 L112 90 L134 98" fill="none" stroke="#fef08a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="100" cy="127" rx="20" ry="14" fill="#4c0519" stroke="#fda4af" stroke-width="3.5"/>
+            <path d="M145 58 Q155 71 147 78 Q139 71 145 58Z" fill="#38bdf8"/>
+          </g>
+        </svg>`
+    };
+
+    /* 보스별 상황별 다양한 대사 모음 (공격받을 때마다 중복 없이 계속 바뀜!) */
+    const bossDialogues = {
+      golem: {
+        taunts: [
+          "단단한 나의 돌몸을 이길 수 있을까?",
+          "물체와 물질을 헷갈리게 만들어 주지!",
+          "고체처럼 단단한 방어력을 보여 주마!",
+          "이번 문제는 쉽지 않을걸? 쿵쾅쿵쾅!"
+        ],
+        hits: [
+          "으악! 내 단단한 돌몸에 금이 가고 있어!",
+          "쿠궁! 3학년 과학 실력이 망치보다 더 아프구나!",
+          "어라?! 내 몸을 이루는 물질이 흔들리고 있어!",
+          "아야야! 정답 공격에 바위 조각이 떨어져 나갔어!",
+          "크윽, 우리 반 친구들 협동심이 대단한걸?!",
+          "헉! 고체처럼 단단한 내 방어가 깨지고 있잖아!",
+          "우르르… 한 번만 더 맞으면 부서지겠어!"
+        ],
+        specials: [
+          "으아아악!! 필살기 한 방에 내 몸이 산산조각 날 뻔했어!!",
+          "콰광!! 너무 완벽한 발표잖아! 골렘 코어가 흔들린다!!",
+          "말도 안 돼!! 3배 필살기라니, 바위 몸이 녹아내릴 것 같아!!"
+        ],
+        lowHp: [
+          "헉헉… 돌몸이 가루가 되기 직전이야! 살려줘~!",
+          "비상! 비상! 골렘의 체력이 거의 바닥났어!",
+          "덜덜덜… 다음 공격을 맞으면 난 무너진다구!"
+        ],
+        counters: [
+          "크하하! 바위 주먹 반격이다! 방어막 -1!",
+          "쿵쾅쿵쾅! 내 문제는 그렇게 호락호락하지 않지!"
+        ],
+        pokes: [
+          "간지러워! 돌멩이 몸은 손가락으론 안 뚫린다구!",
+          "흥! 문제를 맞혀야 진짜 데미지가 들어간다!",
+          "쿵쾅! 날 콕콕 찌르지 말고 퀴즈를 풀어 보시지!"
+        ],
+        defeat: "쿠구구궁… 완벽한 물질 박사들이군… 내가 졌다~!"
+      },
+      seaKing: {
+        taunts: [
+          "짜디짠 바닷물 속 비밀을 다 알고 있을까?",
+          "거센 파도로 문제를 휩쓸어 버리겠다!",
+          "밀물처럼 내 힘이 차오르고 있다구!",
+          "이번 지구와 바다 문제는 정말 까다로울걸?"
+        ],
+        hits: [
+          "첨벙!! 으악, 내 황금 왕관이 비뚤어졌잖아!",
+          "짜디짠 눈물이 나는구나! 꽤 아픈 정답이었어!",
+          "보글보글… 친구들의 정답 파도에 내가 휩쓸리고 있어!",
+          "윽! 썰물처럼 내 체력이 쭉쭉 빠져나간다!",
+          "크윽! 바다의 비밀을 이렇게 정확히 알고 있다니!",
+          "아야야! 소금 폭풍 마법이 점점 약해지고 있어!",
+          "출렁~! 방금 공격은 파도처럼 매서웠어!"
+        ],
+        specials: [
+          "으아아악!! 거대한 해일 같은 필살기에 왕관이 날아갈 뻔했어!!",
+          "촤아아악!! 멋진 발표 한 방에 바다 마법이 풀리고 있어!!",
+          "크아앙!! 3배 필살기라니, 바닷물이 증발할 만큼 뜨겁구나!!"
+        ],
+        lowHp: [
+          "어푸어푸… 힘이 다 빠져서 물거품이 되겠어~!",
+          "출렁출렁! 체력이 얼마 안 남았어! 큰일 났다!",
+          "보글보글… 바닷속으로 도망가고 싶어졌어!"
+        ],
+        counters: [
+          "쏴아아! 거센 소금물 파도 반격이다! 방어막 -1!",
+          "크하하! 바닷물 회오리 맛 좀 봐라!"
+        ],
+        pokes: [
+          "첨벙첨벙! 물몸이라 찔러도 출렁거리기만 하지~!",
+          "간지럽구나! 바다 문제를 풀어야 나를 이길 수 있다!",
+          "보글보글~ 손가락 공격은 소용없다구!"
+        ],
+        defeat: "촤아아… 바닷물 거품이 되어 사라진다… 너희가 최고야!"
+      },
+      noiseKing: {
+        taunts: [
+          "크고 높은 소리로 귀를 멍멍하게 만들겠다!",
+          "삐용삐용! 내 소음 공격을 버틸 수 있을까?",
+          "소리의 세기와 높낮이를 헷갈리게 해 주마!",
+          "볼륨 최대! 이번 문제도 맞혀 보시지!"
+        ],
+        hits: [
+          "삐요오옹?! 내 시끄러운 소리가 작아지고 있잖아!",
+          "으악! 귀가 번쩍 뜨일 만큼 정확한 정답이다!",
+          "징징징… 정답 충격파로 내 몸이 빠르게 떨리고 있어!",
+          "헉! 내 소음 공격이 친구들의 실력에 막혀 버렸어!",
+          "아야야! 너무 아파서 목소리가 삑사리 났잖아!",
+          "크윽! 소리의 성질을 완벽하게 간파당했다니!",
+          "삐빅―! 스피커에 불꽃이 튀고 있어!"
+        ],
+        specials: [
+          "삐이이이익―!! 초강력 필살기에 내 스피커가 터질 것 같아!!",
+          "우와아앙!! 엄청난 발표 에너지에 내가 날아간다~!!",
+          "콰직!! 3배 필살기 진동에 온몸이 마비됐어!!"
+        ],
+        lowHp: [
+          "지지직… 삐… 볼륨이 점점 작아지고… 꺼져간다…",
+          "헉헉! 소음 에너지가 바닥이야! 귀가 어질어질해~!",
+          "삐약… 대마왕 목소리가 모기 소리만 해졌어!"
+        ],
+        counters: [
+          "삐용삐용!! 초음파 소음 반격이다! 방어막 -1!",
+          "크하하! 시끄러운 음파로 방어막을 흔들어 주지!"
+        ],
+        pokes: [
+          "삐빅! 함부로 누르면 시끄러운 사이렌이 울린다?!",
+          "흥! 날 콕콕 찌르지 말고 소리의 성질을 맞혀 봐!",
+          "징징~! 간지러워서 높은 소리가 나올 것 같잖아!"
+        ],
+        defeat: "삐유우우웅… 조용하고 평화로운 교실이 되었군… 항복!"
+      },
+      germLord: {
+        taunts: [
+          "최종 보스인 나를 막을 수 있을까?!",
+          "손 씻기를 깜빡한 친구는 설마 없겠지?!",
+          "으하하! 감염병 예방 수칙을 시험해 보마!",
+          "최종 스테이지답게 만만치 않을 거다!"
+        ],
+        hits: [
+          "으아악! 비누 거품에 씻긴 것처럼 따끔거려!",
+          "크윽! 깨끗하고 바른 지식 때문에 내 힘이 약해진다!",
+          "아야! 감염 작전이 완전히 실패하고 있잖아?!",
+          "헉! 예방 수칙을 이렇게 잘 알고 있다니… 위험해!",
+          "부들부들… 내 세균·바이러스 부하들이 도망가고 있어!",
+          "윽! 손 씻기만큼이나 강력한 정답 공격이다!",
+          "콜록! 환기된 맑은 공기처럼 상쾌한 공격에 당했다!"
+        ],
+        specials: [
+          "으아아아악!! 완벽한 예방 필살기에 내가 깨끗이 소독되고 있어!!",
+          "치이이익!! 너무 건강한 생활 습관이라 도저히 버틸 수가 없다!!",
+          "크아아앙!! 최종 보스인 내가 3배 필살기에 무너지다니!!"
+        ],
+        lowHp: [
+          "비상사태!! 깨끗한 습관 앞에 최종 보스가 사라지기 직전이야!",
+          "안 돼애~! 내 체력이 아슬아슬해! 비누 냄새가 무서워~!",
+          "후들후들… 우리 반 친구들 건강 수비력이 너무 강해!"
+        ],
+        counters: [
+          "크하하! 방심한 틈을 타 병원체 기습 반격이다! 방어막 -1!",
+          "으하하! 방어막이 깎였구나! 끝까지 긴장하라구!"
+        ],
+        pokes: [
+          "에취! 맨손으로 병원체 군주를 만지면 손 씻어야 해~!",
+          "크하하! 간지럽히지 말고 정답으로 승부하자!",
+          "움찔! 소독약 묻은 손으로 찌른 건 아니겠지?!"
+        ],
+        defeat: "치이이익… 깨끗하고 건강한 3학년 수호대에게 완전히 정화되었다…!"
+      }
+    };
+
+    const normalHitWords = [
+      "💥 정통 타격!",
+      "⚡ 번개 명중!",
+      "🎯 완벽 정답!",
+      "🌟 협동 공격!",
+      "💫 회심의 일격!",
+      "⚔️ 연속 타격!"
+    ];
+    const specialHitWords = [
+      "🔥 초필살기 폭발!",
+      "⚡ 크리티컬 ×3!",
+      "🌟 전설의 발표!",
+      "💥 대폭발 일격!"
+    ];
+
+    const stages = [
+      {
+        stageNum: 1,
+        unit: "01 물체와 물질",
+        bossName: "뒤죽박죽 물체 골렘",
+        bossKey: "golem",
+        bossSpeech: "단단한 나의 몸을 이길 수 있을까?",
+        maxHp: 24,
+        questions: [
+          {
+            type: "빈칸 퀴즈",
+            title: "1번. 물체와 물질의 뜻",
+            hintVisual: glassCupSVG("hint-svg-md mx-auto"),
+            hint: "교과서 18쪽을 참고하세요!<div class='mt-1.5'>• 공간을 차지하는 것 = <b>물체</b><br>• 물체를 만드는 재료 = <b>물질</b></div>",
+            wordBank: ["물체", "물질", "컵", "유리", "고체", "상태"],
+            render: () => `
+              <div class="space-y-2.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">①</span>
+                  <p>모양이 있고 일정한 공간을 차지하는 것을 <span class="blank-box" data-ans="물체">물체</span>이라고 해요.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">②</span>
+                  <p>물체를 이루는 재료를 <span class="blank-box" data-ans="물질">물질</span>이라고 해요.</p>
+                </div>
+                <!-- 가로 일렬 배치로 세로 공간 절약 -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-5 py-2.5 flex flex-wrap items-center justify-center gap-6">
+                  <div class="bg-white border-2 border-slate-200 rounded-xl p-1.5 shadow-sm">
+                    ${glassCupSVG("hint-svg-lg")}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-6">
+                    <div>물체 : <span class="blank-box" data-ans="컵">컵</span></div>
+                    <div>물질 : <span class="blank-box" data-ans="유리">유리</span></div>
+                  </div>
+                </div>
+              </div>`
+          },
+          {
+            type: "매칭 클릭형",
+            title: "2번. 같은 물질끼리 연결해요",
+            hintVisual: "🪟 🪙 📘",
+            hint: "교과서 18~23쪽을 참고하세요!<div class='mt-1.5'>금속, 유리, 종이로 이루어진 물체를 각각 분류해 보세요.</div>",
+            specialType: "match",
+            items: [
+              {
+                id: "cup",
+                iconHtml: glassCupSVG("hint-svg-md"),
+                name: "유리컵",
+                target: "유리"
+              },
+              { id: "spoon", iconHtml: `<span class="hint-img-sm">🥄</span>`, name: "숟가락", target: "금속" },
+              { id: "nail", iconHtml: `<span class="hint-img-sm">🔩</span>`, name: "못", target: "금속" },
+              { id: "book", iconHtml: `<span class="hint-img-sm">📘</span>`, name: "책", target: "종이" },
+              { id: "coin", iconHtml: `<span class="hint-img-sm">🪙</span>`, name: "동전", target: "금속" },
+              { id: "win", iconHtml: `<span class="hint-img-sm">🪟</span>`, name: "창문(유리)", target: "유리" }
+            ],
+            render: () => renderMatchUI()
+          },
+          {
+            type: "빈칸 퀴즈",
+            title: "3번. 물질의 세 가지 상태",
+            hintVisual: "🧊 💧 💨",
+            hint: "교과서 24~29쪽을 참고하세요!<div class='mt-1.5'>고체·액체·기체가 담는 그릇에 따라 모양이 어떻게 되는지 떠올려 보세요.</div>",
+            wordBank: ["바뀌어요", "채워요", "정해져요", "줄어들고", "흐르지", "있어요"],
+            render: () => `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="flex items-center justify-center gap-2">
+                    <span class="hint-img-sm">🧊</span>
+                    <span class="font-game text-slate-800">고체</span>
+                  </div>
+                  <p>• 모양이 <span class="blank-box" data-ans="정해져요">정해져요</span>.</p>
+                  <p>• 잘 <span class="blank-box" data-ans="흐르지">흐르지</span> 않아요.</p>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="flex items-center justify-center gap-2">
+                    <span class="hint-img-sm">💧</span>
+                    <span class="font-game text-slate-800">액체</span>
+                  </div>
+                  <p>• 모양이 <span class="blank-box" data-ans="바뀌어요">바뀌어요</span>.</p>
+                  <p>• 흘러요.</p>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="flex items-center justify-center gap-2">
+                    <span class="hint-img-sm">💨</span>
+                    <span class="font-game text-slate-800">기체</span>
+                  </div>
+                  <p>• 모양이 <span class="blank-box" data-ans="있어요">있어요</span>.</p>
+                  <p>• 공간을 <span class="blank-box" data-ans="채워요">채워요</span>.</p>
+                </div>
+              </div>`
+          },
+          {
+            type: "빈칸 퀴즈",
+            title: "4번. 생활 속 물질의 성질",
+            hintVisual: "🧽 🧼 🥄",
+            hint: "교과서 20~21쪽을 참고하세요!<div class='mt-1.5'>생활 속 물체와 물질의 다양한 성질을 살펴보세요.</div>",
+            wordBank: ["숟가락", "연필", "지우개", "컵", "가위", "스펀지"],
+            render: () => `
+              <p class="mb-2.5 text-slate-600">그림에 맞는 물체 이름을 맞혀 보세요!</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2">
+                  <div class="hint-img-lg">🧽</div>
+                  <span class="blank-box" data-ans="스펀지">스펀지</span>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2">
+                  <div class="hint-img-lg">🧼</div>
+                  <span class="blank-box" data-ans="지우개">지우개</span>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2">
+                  <div class="hint-img-lg">🥄</div>
+                  <span class="blank-box" data-ans="숟가락">숟가락</span>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2">
+                  <div class="flex justify-center items-center">
+                    ${glassCupSVG("hint-svg-lg")}
+                  </div>
+                  <span class="blank-box" data-ans="컵">컵</span>
+                </div>
+              </div>`
+          },
+          {
+            type: "O / X 퀴즈",
+            title: "5번. 배운 내용을 정리해요",
+            hintVisual: "🪟 🎈",
+            hint: "교과서 20쪽(유리의 성질), 25쪽(공기의 상태)을 참고하세요!",
+            render: () => `
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border-2 border-slate-200">
+                  <div class="flex items-start gap-2.5">
+                    <span class="shrink-0">①</span>
+                    <span>물체는 모양이 있고 공간을 차지한다.</span>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="O">O</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border-2 border-slate-200">
+                  <div class="flex items-start gap-2.5">
+                    <span class="shrink-0">②</span>
+                    <span>유리는 잘 휘어지는 물질이다.</span>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="X">X</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border-2 border-slate-200">
+                  <div class="flex items-start gap-2.5">
+                    <span class="shrink-0">③</span>
+                    <span>공기는 기체이다.</span>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="O">O</span>
+                </div>
+              </div>`
+          },
+          {
+            type: "서술형",
+            isSpecial: true,
+            title: "6번. 나의 생각을 써요 (필살기!)",
+            hintVisual: "✏️ 🪵",
+            hint: "교과서 20~21쪽, 32~33쪽을 참고하세요!<div class='mt-1.5'>주변 물체를 이루는 물질과 그 성질을 연결해 보세요.</div>",
+            wordBankLabel: "말하기 힌트",
+            wordBankType: "speak",
+            wordBank: ["연필", "유리컵", "나무", "유리", "가볍고", "투명하고", "깨지기 쉬워요", "잘 부러져요"],
+            render: () => `
+              <div class="space-y-2.5">
+                <p class="bg-slate-50 border-l-8 border-indigo-400 px-4 py-2.5 rounded-xl">
+                  우리 주변의 물체 한 가지를 골라, 이루는 <b>물질</b>과 <b>물질의 성질</b>을 말해 보세요.
+                </p>
+                <div class="answer-note hidden bg-emerald-50 border-2 border-emerald-300 px-4 py-2 rounded-2xl text-emerald-900">
+                  💡 <b>예시 답안:</b> 연필은 나무로 되어 있어 가볍고 잘 부러져요.
+                </div>
+              </div>`
+          }
+        ]
+      },
+      {
+        stageNum: 2,
+        unit: "02 지구와 바다",
+        bossName: "소금 폭풍 해왕",
+        bossKey: "seaKing",
+        bossSpeech: "짜디짠 바닷물 속 비밀을 알까?",
+        maxHp: 24,
+        questions: [
+          {
+            type: "빈칸 퀴즈",
+            title: "1번. 지구를 둘러싼 기체",
+            hintVisual: "🌍 💨",
+            hint: "교과서 42~43쪽을 참고하세요!<div class='mt-1.5'>지구를 둘러싼 기체(공기)의 성분을 떠올려 보세요.</div>",
+            wordBank: ["이산화탄소", "물", "공기", "수증기", "질소"],
+            render: () => `
+              <div class="space-y-3.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>지구를 둘러싸고 있는 여러 가지 기체를 <span class="blank-box" data-ans="공기">공기</span>이라고 해요.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>공기의 주요 성분으로는 <span class="blank-box" data-ans="질소">질소</span>, 산소, <span class="blank-box" data-ans="이산화탄소">이산화탄소</span> 등이 있어요.</p>
+                </div>
+              </div>`
+          },
+          {
+            type: "빈칸 퀴즈",
+            title: "2번. 지구 표면을 이루는 것",
+            hintVisual: "🏔️ 🌊 🧊",
+            hint: "교과서 44~47쪽을 참고하세요!<div class='mt-1.5'>지구 표면의 육지, 바다, 얼음(빙하)을 확인해 보세요.</div>",
+            wordBank: ["육지", "바다", "얼음(빙하)", "사막", "강"],
+            render: () => `
+              <div class="space-y-3.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>지구 표면은 <span class="blank-box" data-ans="육지">육지</span>, <span class="blank-box" data-ans="바다">바다</span>, <span class="blank-box" data-ans="얼음(빙하)">얼음(빙하)</span> 등으로 이루어져 있어요.</p>
+                </div>
+                <p class="text-slate-500">💡 팁: 육지와 바다 중 어느 곳이 더 넓을까요?</p>
+              </div>`
+          },
+          {
+            type: "빈칸 퀴즈",
+            title: "3번. 바닷물의 특징",
+            hintVisual: "🌊 🔥 🧂",
+            hint: "교과서 48~49쪽을 참고하세요!<div class='mt-1.5'>바닷물을 증발시켰을 때 남는 하얀 물질을 떠올려 보세요.</div>",
+            wordBank: ["짠", "소금", "단", "설탕", "모래"],
+            render: () => `
+              <div class="space-y-3.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>바닷물은 <span class="blank-box" data-ans="짠">짠</span> 맛이 나요.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>바닷물에는 <span class="blank-box" data-ans="소금">소금</span>이 녹아 있어요.</p>
+                </div>
+              </div>`
+          },
+          {
+            type: "빈칸 퀴즈",
+            title: "4번. 바닷가의 지형",
+            hintVisual: "🏖️ 🦀 🪨",
+            hint: "교과서 50~51쪽을 참고하세요!<div class='mt-1.5'>바닷가에서 볼 수 있는 여러 지형 사진을 떠올려 보세요.</div>",
+            wordBank: ["모래사장", "갯벌", "절벽", "산", "호수"],
+            render: () => `
+              <div class="space-y-2.5">
+                <p>바닷가에서 볼 수 있는 지형 세 가지를 골라 써 보세요.</p>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                  <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2">
+                    <div class="hint-img-lg">🏖️</div>
+                    <span class="blank-box" data-ans="모래사장">모래사장</span>
+                  </div>
+                  <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2">
+                    <div class="hint-img-lg">🦀</div>
+                    <span class="blank-box" data-ans="갯벌">갯벌</span>
+                  </div>
+                  <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2">
+                    <div class="hint-img-lg">🪨</div>
+                    <span class="blank-box" data-ans="절벽">절벽</span>
+                  </div>
+                </div>
+              </div>`
+          },
+          {
+            type: "빈칸 퀴즈",
+            title: "5번. 밀물과 썰물",
+            hintVisual: "🌊 🌕",
+            hint: "교과서 52~53쪽을 참고하세요!<div class='mt-1.5'>바닷물이 들어오고 나가는 현상과 우주 천체의 힘을 연결해 보세요.</div>",
+            wordBank: ["밀물", "썰물", "달", "태양", "바람"],
+            render: () => `
+              <div class="space-y-3.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>바닷물의 높이가 높아지는 것을 <span class="blank-box" data-ans="밀물">밀물</span>, 낮아지는 것을 <span class="blank-box" data-ans="썰물">썰물</span>이라고 해요.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>밀물과 썰물은 <span class="blank-box" data-ans="달">달</span>의 인력 때문에 나타나요.</p>
+                </div>
+              </div>`
+          },
+          {
+            type: "서술형",
+            isSpecial: true,
+            title: "6번. 나의 생각을 써요 (필살기!)",
+            hintVisual: "🦀 🐚 🐦",
+            hint: "교과서 54~55쪽을 참고하세요!<div class='mt-1.5'>갯벌의 소중한 가치와 그곳에 사는 생물들을 떠올려 보세요.</div>",
+            wordBankLabel: "말하기 힌트",
+            wordBankType: "speak",
+            wordBank: ["갯벌", "오염 물질을 걸러 줘요", "다양한 생물", "먹을거리", "철새의 보금자리"],
+            render: () => `
+              <div class="space-y-2.5">
+                <p class="bg-slate-50 border-l-8 border-indigo-400 px-4 py-2.5 rounded-xl">
+                  바닷가 지형 중 하나를 골라 <b>특징</b>과 <b>우리 생활에 주는 도움</b>을 말해 보세요.
+                </p>
+                <div class="answer-note hidden bg-emerald-50 border-2 border-emerald-300 px-4 py-2 rounded-2xl text-emerald-900">
+                  💡 <b>예시 답안:</b> 갯벌은 다양한 생물이 살고 우리에게 먹을거리를 제공해요.
+                </div>
+              </div>`
+          }
+        ]
+      },
+      {
+        stageNum: 3,
+        unit: "03 소리의 성질",
+        bossName: "삐용삐용 소음 대마왕",
+        bossKey: "noiseKing",
+        bossSpeech: "크고 높은 소리로 귀를 멍멍하게 만들겠다!",
+        maxHp: 24,
+        questions: [
+          {
+            type: "빈칸 퀴즈",
+            title: "1번. 소리는 어떻게 날까요?",
+            hintVisual: "🥁 〰️ 👂",
+            hint: "교과서 66~67쪽을 참고하세요!<div class='mt-1.5'>소리가 나는 물체에 손을 대었을 때 어떤 느낌이 났나요?</div>",
+            wordBank: ["떨림", "소리", "빛", "바람"],
+            render: () => `
+              <div class="space-y-2.5 text-center">
+                <div class="hint-img-xl">🥁</div>
+                <p>물체가 <span class="blank-box" data-ans="떨림">떨림</span> 하면 <span class="blank-box" data-ans="소리">소리</span>가 생기고,<br>그 떨림이 주위로 전달되어 소리가 나요.</p>
+              </div>`
+          },
+          {
+            type: "소리 체험 + 빈칸",
+            title: "2번. 큰 소리와 작은 소리 비교",
+            hintVisual: "🥁 🔊 🔉",
+            hint: "교과서 68~69쪽을 참고하세요!<div class='mt-1.5'>소리의 크고 작은 정도를 두 글자로 무엇이라고 할까요?</div>",
+            wordBank: ["세기", "높낮이", "떨림", "빠르기"],
+            render: () => `
+              <div class="space-y-3">
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>소리의 <span class="blank-box" data-ans="세기">세기</span>가 클수록 큰 소리가 나요.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>소리의 <span class="blank-box" data-ans="세기">세기</span>가 작을수록 작은 소리가 나요.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-2.5">
+                  <span class="hint-img-sm">🥁</span>
+                  <button onclick="playSoundDemo('loud')" class="btn-3d font-game bg-indigo-500 hover:bg-indigo-400 text-white px-4 py-1.5 rounded-xl border-b-4 border-indigo-700">
+                    🔊 큰 소리 듣기
+                  </button>
+                  <button onclick="playSoundDemo('soft')" class="btn-3d font-game bg-indigo-500 hover:bg-indigo-400 text-white px-4 py-1.5 rounded-xl border-b-4 border-indigo-700">
+                    🔉 작은 소리 듣기
+                  </button>
+                </div>
+              </div>`
+          },
+          {
+            type: "소리 체험 + 빈칸",
+            title: "3번. 높은 소리와 낮은 소리 비교",
+            hintVisual: "🎼 ⚡ 🐢",
+            hint: "교과서 70~71쪽을 참고하세요!<div class='mt-1.5'>• 짧은 건반 = 빠른 떨림 = 높은 소리<br>• 긴 건반 = 느린 떨림 = 낮은 소리</div>",
+            wordBank: ["떨림", "세기", "모양", "색깔"],
+            render: () => `
+              <div class="space-y-3">
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>물체의 <span class="blank-box" data-ans="떨림">떨림</span>이 빠를수록 높은 소리가 나요.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>물체의 <span class="blank-box" data-ans="떨림">떨림</span>이 느릴수록 낮은 소리가 나요.</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 py-2">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="playSoundDemo('high')" class="btn-3d font-game bg-indigo-500 hover:bg-indigo-400 text-white px-4 py-1.5 rounded-xl border-b-4 border-indigo-700">
+                      🎼 높은 소리 듣기
+                    </button>
+                    <button onclick="playSoundDemo('low')" class="btn-3d font-game bg-indigo-500 hover:bg-indigo-400 text-white px-4 py-1.5 rounded-xl border-b-4 border-indigo-700">
+                      🎸 낮은 소리 듣기
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div id="wave-visualizer" class="flex items-center gap-2 px-3.5 py-1 bg-white rounded-xl border-2 border-slate-200 h-16 shadow-inner">
+                      <span class="wave-bar bg-indigo-500" style="animation-delay:0s;"></span>
+                      <span class="wave-bar bg-indigo-500" style="animation-delay:0.06s;"></span>
+                      <span class="wave-bar bg-indigo-500" style="animation-delay:0.12s;"></span>
+                      <span class="wave-bar bg-indigo-500" style="animation-delay:0.18s;"></span>
+                      <span class="wave-bar bg-indigo-500" style="animation-delay:0.24s;"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>`
+          },
+          {
+            type: "소리 비교 퀴즈",
+            title: "4번. 처음 소리와 다음 소리 비교하기",
+            hintVisual: "🥁 🎶 🎵",
+            hint: "교과서 68~73쪽을 참고하세요!<div class='mt-1.5'>처음 소리와 다음 소리의 세기와 높낮이 변화를 들어 보세요.</div>",
+            specialType: "soundCompare",
+            render: () => renderSoundCompareUI()
+          },
+          {
+            type: "O / X 퀴즈",
+            title: "5번. 배운 내용을 확인해요",
+            hintVisual: "💨 💧 🪵",
+            hint: "교과서 67쪽, 71쪽, 74~77쪽을 참고하세요!",
+            render: () => `
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border-2 border-slate-200">
+                  <div class="flex items-start gap-2.5">
+                    <span class="shrink-0">①</span>
+                    <span>소리는 물체의 떨림으로 생긴다.</span>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="O">O</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border-2 border-slate-200">
+                  <div class="flex items-start gap-2.5">
+                    <span class="shrink-0">②</span>
+                    <span>물체의 떨림이 빠를수록 낮은 소리가 난다.</span>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="X">X</span>
+                </div>
+                <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border-2 border-slate-200">
+                  <div class="flex items-start gap-2.5">
+                    <span class="shrink-0">③</span>
+                    <span>소리는 공기, 물, 고체를 통해 전달될 수 있다.</span>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="O">O</span>
+                </div>
+              </div>`
+          },
+          {
+            type: "서술형",
+            isSpecial: true,
+            title: "6번. 나의 생각을 써요 (필살기!)",
+            hintVisual: "🗣️ 💨 👂",
+            hint: "교과서 75~77쪽을 참고하세요!<div class='mt-1.5'>기체, 액체, 고체를 통해 소리가 전달되는 예를 떠올려 보세요.</div>",
+            wordBankLabel: "말하기 힌트",
+            wordBankType: "speak",
+            wordBank: ["친구의 목소리", "공기(기체)", "물(액체)", "나무/금속(고체)", "귀까지 전달돼요"],
+            render: () => `
+              <div class="space-y-2.5">
+                <p class="bg-slate-50 border-l-8 border-indigo-400 px-4 py-2.5 rounded-xl">
+                  소리가 전달되는 예를 떠올리고, <b>어떤 물질을 통해 전달되는지</b> 말해 보세요.
+                </p>
+                <div class="answer-note hidden bg-emerald-50 border-2 border-emerald-300 px-4 py-2 rounded-2xl text-emerald-900">
+                  💡 <b>예시 답안:</b> 친구의 목소리는 공기를 통해 내 귀까지 전달돼요.
+                </div>
+              </div>`
+          }
+        ]
+      },
+      {
+        stageNum: 4,
+        unit: "04 감염병과 건강한 생활",
+        bossName: "바이러스·세균·곰팡이 군주",
+        bossKey: "germLord",
+        bossSpeech: "최종 보스인 나를 막을 수 있을까?!",
+        maxHp: 28,
+        questions: [
+          {
+            type: "빈칸 퀴즈",
+            title: "1번. 감염병을 알아요",
+            hintVisual: "🦠 🔬",
+            hint: "교과서 92~93쪽을 참고하세요!<div class='mt-1.5'>감염병의 뜻과 우리 몸에 병을 일으키는 병원체의 종류를 찾아보세요.</div>",
+            wordBank: ["세균", "영양소", "질병", "곰팡이", "먼지", "바이러스"],
+            render: () => `
+              <div class="space-y-3.5">
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>감염병은 병원체가 몸에 들어와 <span class="blank-box" data-ans="질병">질병</span>을/를 일으키는 병이에요.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="shrink-0">•</span>
+                  <p>병원체에는 <span class="blank-box" data-ans="바이러스">바이러스</span>, <span class="blank-box" data-ans="세균">세균</span>, <span class="blank-box" data-ans="곰팡이">곰팡이</span> 등이 있어요.</p>
+                </div>
+              </div>`
+          },
+          {
+            type: "빈칸 퀴즈",
+            title: "2번. 감염병은 왜 위험할까요?",
+            hintVisual: "🤧 ➡️ 😷",
+            hint: "교과서 94~95쪽을 참고하세요!<div class='mt-1.5'>감염병이 다른 사람에게 퍼지는 성질을 무엇이라고 할까요?</div>",
+            wordBank: ["건강하게", "전염", "예방", "아프게"],
+            render: () => `
+              <div class="space-y-2.5 text-center">
+                <div class="hint-img-xl">🤧⚠️</div>
+                <p>감염병은 다른 사람에게 <span class="blank-box" data-ans="전염">전염</span>될 수 있고,<br>우리 몸을 <span class="blank-box" data-ans="아프게">아프게</span> 만들어요.</p>
+              </div>`
+          },
+          {
+            type: "O / X 상황 카드",
+            title: "3번. 감염병에 걸릴 수 있는 상황",
+            hintVisual: "🗣️ 🚪 🥤",
+            hint: "교과서 96~97쪽을 참고하세요!<div class='mt-1.5'>접촉, 비말, 공기, 물을 통해 병원체가 옮겨 가는 상황을 찾아보세요.</div>",
+            render: () => `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="flex items-center justify-between gap-2.5 bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5">
+                  <div class="flex items-center gap-3">
+                    <span class="hint-img-sm shrink-0">🗣️</span>
+                    <div class="flex items-start gap-1.5 text-left">
+                      <span class="shrink-0">①</span>
+                      <span>아픈 친구와 가까이 이야기하기</span>
+                    </div>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="O">O</span>
+                </div>
+                <div class="flex items-center justify-between gap-2.5 bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5">
+                  <div class="flex items-center gap-3">
+                    <span class="hint-img-sm shrink-0">🚪</span>
+                    <div class="flex items-start gap-1.5 text-left">
+                      <span class="shrink-0">②</span>
+                      <span>씻지 않은 손으로 문고리 만지기</span>
+                    </div>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="O">O</span>
+                </div>
+                <div class="flex items-center justify-between gap-2.5 bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5">
+                  <div class="flex items-center gap-3">
+                    <span class="hint-img-sm shrink-0">🪟</span>
+                    <div class="flex items-start gap-1.5 text-left">
+                      <span class="shrink-0">③</span>
+                      <span>환기하기 / 혼자 맑은 공기</span>
+                    </div>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="X">X</span>
+                </div>
+                <div class="flex items-center justify-between gap-2.5 bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5">
+                  <div class="flex items-center gap-3">
+                    <span class="hint-img-sm shrink-0">🥤</span>
+                    <div class="flex items-start gap-1.5 text-left">
+                      <span class="shrink-0">④</span>
+                      <span>음료수 함께 나눠 마시기</span>
+                    </div>
+                  </div>
+                  <span class="blank-box ox-box shrink-0" data-ans="O">O</span>
+                </div>
+              </div>`
+          },
+          {
+            type: "빈칸 퀴즈",
+            title: "4번. 병원체를 막거나 없애는 예방 방법",
+            hintVisual: "😷 🧼 🪟",
+            hint: "교과서 100~101쪽을 참고하세요!<div class='mt-1.5'>병원체가 몸으로 들어오는 것을 막거나 없애는 생활 습관이에요.</div>",
+            wordBank: ["환기", "닫기", "씻기", "손잡이", "입과 코"],
+            render: () => `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-center gap-4">
+                  <div class="hint-img-md shrink-0">😷</div>
+                  <div>마스크 쓰기</div>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-center gap-4">
+                  <div class="hint-img-md shrink-0">🧼</div>
+                  <div>손 <span class="blank-box" data-ans="씻기">씻기</span></div>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-center gap-4">
+                  <div class="hint-img-md shrink-0">🤧</div>
+                  <div>기침할 때 <span class="blank-box" data-ans="입과 코">입과 코</span> 가리기</div>
+                </div>
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-center gap-4">
+                  <div class="hint-img-md shrink-0">🪟</div>
+                  <div>자주 <span class="blank-box" data-ans="환기">환기</span>하기</div>
+                </div>
+              </div>`
+          },
+          {
+            type: "발표 미션",
+            title: "5번. 건강 관리를 통한 감염병 예방",
+            hintVisual: `<div class="hint-panel-badge font-game text-amber-900">📖 101쪽 ↔ 102쪽</div>`,
+            hint: "교과서 101쪽·102쪽을 참고하세요!<div class='mt-1.5'><b>두 예방 방법이 서로 달라요!</b><br>• <b>101쪽:</b> 병원체 막기·없애기<br>• <b>102쪽:</b> 건강 관리로 예방</div>",
+            specialType: "chipFilter",
+            wordBankLabel: "말하기 힌트",
+            wordBankType: "speak",
+            correctChips: [
+              "규칙적으로 운동해요",
+              "충분히 휴식을 취해요",
+              "음식을 골고루 먹어요",
+              "몸을 따뜻하게 해요",
+              "예방 접종을 해요"
+            ],
+            wordBank: [
+              "비누로 손을 씻어요",
+              "규칙적으로 운동해요",
+              "마스크를 써요",
+              "충분히 휴식을 취해요",
+              "자주 환기해요",
+              "음식을 골고루 먹어요",
+              "끓인 물을 마셔요",
+              "몸을 따뜻하게 해요",
+              "예방 접종을 해요"
+            ],
+            render: () => `
+              <div class="space-y-2">
+                <p class="bg-slate-50 border-l-8 border-indigo-400 px-4 py-2.5 rounded-xl">
+                  <b>건강 관리를 통해 감염병을 예방하는 방법</b>은 무엇일까요?
+                </p>
+                <div class="answer-note hidden bg-emerald-50 border-2 border-emerald-300 px-4 py-1.5 rounded-xl text-emerald-900 text-center">
+                  ✅ <b>초록색</b> = 건강 관리(102쪽) &nbsp;|&nbsp; 회색 = 병원체를 막거나 없애는 방법(101쪽)
+                </div>
+              </div>`
+          },
+          {
+            type: "최종 필살기",
+            isSpecial: true,
+            title: "6번. 나의 생각을 써요 (최종 필살기!)",
+            hintVisual: "🧼 🛡️ 💪",
+            hint: "교과서 101~103쪽을 참고하세요!<div class='mt-1.5'>감염병 예방 수칙과 실천하려는 까닭을 연결해 보세요.</div>",
+            wordBankLabel: "말하기 힌트",
+            wordBankType: "speak",
+            wordBank: ["마스크 쓰기", "손 씻기", "병원체가 들어오는 것을 막아요", "건강을 지킬 수 있어요"],
+            render: () => `
+              <div class="space-y-2.5">
+                <p class="bg-slate-50 border-l-8 border-indigo-400 px-4 py-2.5 rounded-xl">
+                  내가 실천할 <b>감염병 예방 방법 한 가지</b>와 <b>그 까닭</b>을 말해 보세요.
+                </p>
+                <div class="answer-note hidden bg-emerald-50 border-2 border-emerald-300 px-4 py-2 rounded-2xl text-emerald-900">
+                  💡 <b>예시 답안:</b> 손을 자주 씻을 거예요. 병원체가 몸에 들어오는 것을 막을 수 있어요.
+                </div>
+              </div>`
+          }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       3. 상태 변수
+    ============================================================ */
+    let groupCount = 5;
+    let groupScores = [];
+    let selectedGroups = new Set();
+
+    let currentStageIdx = 0;
+    let currentQIdx = 0;
+    let currentBossHp = stages[0].maxHp;
+    let hearts = 5;
+
+    // 타이머
+    let timerSeconds = 60;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    // 인터랙티브 매칭 상태 (1단원 2번)
+    let matchSelections = {};
+    let activeMatchItem = null;
+    // 인터랙티브 소리 비교 상태 (3단원 4번)
+    let soundCompareSelections = {
+      drum: null,
+      glock: null,
+      kalimba: null
+    };
+    let soundCompareRevealed = false;
+
+    /* ============================================================
+       4. 초기화 & 모둠 선택
+    ============================================================ */
+    function selectGroupCount(count) {
+      sfxFanfare();
+      groupCount = count;
+      groupScores = new Array(count).fill(0);
+      selectedGroups.clear();
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('game-screen').classList.add('flex');
+
+      renderGroupButtons();
+      loadStage(0);
+    }
+
+    function renderGroupButtons() {
+      const container = document.getElementById('group-buttons-container');
+      container.innerHTML = '';
+      for (let i = 0; i < groupCount; i++) {
+        const isSel = selectedGroups.has(i);
+        const btn = document.createElement('button');
+        btn.className = `btn-3d font-game text-sm sm:text-base px-3 py-1 rounded-xl border-2 transition ${
+          isSel
+            ? 'bg-amber-400 border-amber-600 text-slate-900 shadow-[0_3px_0_#d97706]'
+            : 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200'
+        }`;
+        btn.textContent = `${i + 1}모둠`;
+        btn.onclick = () => {
+          sfxClick();
+          if (selectedGroups.has(i)) selectedGroups.delete(i);
+          else selectedGroups.add(i);
+          renderGroupButtons();
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    /* ============================================================
+       5. 스테이지 & 문제 렌더링
+    ============================================================ */
+    let lastBossSpeech = "";
+    let lastHitWord = "";
+    let hurtFaceTimer = null;
+
+    function pickUnique(arr, lastVal) {
+      if (!arr || arr.length === 0) return "";
+      if (arr.length === 1) return arr[0];
+      const candidates = arr.filter(item => item !== lastVal);
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function setBossSpeech(text, mood = 'normal') {
+      lastBossSpeech = text;
+      const speechEl = document.getElementById('boss-speech');
+      const tailEl = document.getElementById('boss-speech-tail');
+      if (!speechEl || !tailEl) return;
+
+      speechEl.textContent = `"${text}"`;
+
+      // 대사 테마 색상 전환으로 글씨가 바뀐 것을 한눈에 인지!
+      if (mood === 'special') {
+        speechEl.className = "bg-gradient-to-r from-rose-600 to-orange-500 text-yellow-100 font-game px-2.5 py-2 rounded-xl relative text-center w-full shadow-xl border-2 border-yellow-300 break-keep transition-colors duration-200";
+        tailEl.className = "w-3 h-3 bg-rose-600 rotate-45 mx-auto -mb-1.5 transition-colors duration-200";
+      } else if (mood === 'hit') {
+        speechEl.className = "bg-rose-600 text-white font-game px-2.5 py-2 rounded-xl relative text-center w-full shadow-xl border-2 border-yellow-200 break-keep transition-colors duration-200";
+        tailEl.className = "w-3 h-3 bg-rose-600 rotate-45 mx-auto -mb-1.5 transition-colors duration-200";
+      } else if (mood === 'lowHp') {
+        speechEl.className = "bg-amber-600 text-yellow-50 font-game px-2.5 py-2 rounded-xl relative text-center w-full shadow-xl border-2 border-yellow-300 break-keep transition-colors duration-200";
+        tailEl.className = "w-3 h-3 bg-amber-600 rotate-45 mx-auto -mb-1.5 transition-colors duration-200";
+      } else if (mood === 'counter') {
+        speechEl.className = "bg-purple-900 text-rose-200 font-game px-2.5 py-2 rounded-xl relative text-center w-full shadow-xl border-2 border-rose-400 break-keep transition-colors duration-200";
+        tailEl.className = "w-3 h-3 bg-purple-900 rotate-45 mx-auto -mb-1.5 transition-colors duration-200";
+      } else {
+        speechEl.className = "bg-slate-800 text-white font-game px-2.5 py-2 rounded-xl relative text-center w-full shadow-md border-2 border-slate-700 break-keep transition-colors duration-200";
+        tailEl.className = "w-3 h-3 bg-slate-800 rotate-45 mx-auto -mb-1.5 transition-colors duration-200";
+      }
+
+      // 말풍선 통통 튀는 팝 애니메이션 재실행
+      speechEl.classList.remove('speech-pop');
+      void speechEl.offsetWidth;
+      speechEl.classList.add('speech-pop');
+    }
+
+    function loadStage(stageIdx) {
+      currentStageIdx = stageIdx;
+      currentQIdx = 0;
+      const st = stages[stageIdx];
+      currentBossHp = st.maxHp;
+
+      document.getElementById('hud-stage-badge').textContent = `Stage ${st.stageNum}`;
+      document.getElementById('hud-boss-name').textContent = st.bossName;
+      document.getElementById('stage-unit-pill').textContent = st.unit;
+
+      const avatar = document.getElementById('boss-avatar');
+      avatar.classList.remove('boss-hit', 'boss-special-hit', 'boss-lunge', 'boss-ko', 'boss-hurt', 'boss-enraged');
+      avatar.innerHTML = bossSVGs[st.bossKey];
+
+      setBossSpeech(st.bossSpeech, 'normal');
+
+      updateHpUI();
+      closeHintPanel(true);
+      renderQuestion();
+    }
+
+    function renderQuestion(keepHintState = false) {
+      const st = stages[currentStageIdx];
+      const q = st.questions[currentQIdx];
+
+      document.getElementById('stage-progress-pill').textContent = `${currentQIdx + 1}/${st.questions.length}`;
+      document.getElementById('q-type-badge').textContent = q.type;
+      document.getElementById('q-title').textContent = q.title;
+      document.getElementById('q-special-badge').classList.toggle('hidden', !q.isSpecial);
+
+      const qBody = document.getElementById('q-body');
+      let bankHtml = '';
+      if (q.wordBank && q.wordBank.length > 0) {
+        const isSpeak = q.wordBankType === 'speak';
+        const label = q.wordBankLabel || '보기';
+        bankHtml = `
+          <div class="mt-2.5 px-3 py-2 rounded-2xl border-2 ${isSpeak ? 'bg-indigo-50 border-indigo-200' : 'bg-amber-50 border-amber-200'}">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <span class="font-game ${isSpeak ? 'text-indigo-700' : 'text-amber-800'} mr-0.5" style="font-size:1.75rem !important;">📝 [${label}]</span>
+              ${q.wordBank.map(w => `<span class="word-chip ${isSpeak ? 'speak' : ''}" data-word="${w}">${w}</span>`).join('')}
+            </div>
+          </div>`;
+      }
+      qBody.innerHTML = `<div class="my-auto w-full">${q.render()}${bankHtml}</div>`;
+
+      // 오른쪽 힌트 패널 이미지 & 텍스트 갱신
+      updateHintPanelContent(q);
+      if (!keepHintState) {
+        closeHintPanel(true);
+      }
+
+      // 개별 빈칸 클릭 시 정답 토글
+      qBody.querySelectorAll('.blank-box').forEach(el => {
+        el.addEventListener('click', () => {
+          sfxClick();
+          el.classList.toggle('revealed');
+        });
+      });
+    }
+
+    function updateHintPanelContent(q) {
+      const hintText = document.getElementById('hint-panel-text');
+      const hintVisual = document.getElementById('hint-panel-visual');
+      if (hintText) {
+        hintText.innerHTML = q.hint || '교과서의 배운 내용을 떠올려 보세요!';
+      }
+      if (hintVisual) {
+        hintVisual.innerHTML = q.hintVisual || '💡📖';
+      }
+    }
+
+    /* 오른쪽 사이드 힌트 패널 열기/닫기 (문제 글씨를 절대 가리지 않음) */
+    function toggleHint() {
+      sfxClick();
+      const hintPanel = document.getElementById('hint-panel');
+      const btnHint = document.getElementById('btn-hint');
+      const q = stages[currentStageIdx].questions[currentQIdx];
+
+      updateHintPanelContent(q);
+
+      const isHidden = hintPanel.classList.contains('hidden');
+      if (isHidden) {
+        hintPanel.classList.remove('hidden');
+        hintPanel.classList.add('flex');
+        btnHint.innerHTML = '💡 교과서 힌트 숨기기';
+      } else {
+        closeHintPanel(true);
+      }
+    }
+
+    function closeHintPanel(silent = false) {
+      if (!silent) sfxClick();
+      const hintPanel = document.getElementById('hint-panel');
+      const btnHint = document.getElementById('btn-hint');
+      if (hintPanel) {
+        hintPanel.classList.add('hidden');
+        hintPanel.classList.remove('flex');
+      }
+      if (btnHint) {
+        btnHint.innerHTML = '💡 교과서 힌트 보기';
+      }
+    }
+
+    function renderMatchUI() {
+      const items = stages[0].questions[1].items;
+      const mats = ["유리", "금속", "종이"];
+      const unifiedMatCls = "bg-indigo-50 border-indigo-300 text-indigo-900 hover:bg-indigo-100";
+      return `
+        <div class="space-y-2.5">
+          <p class="text-slate-500">물체를 누른 뒤 아래에서 같은 물질을 눌러 연결하세요!</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            ${items.map(it => {
+              const sel = matchSelections[it.id];
+              const isActive = activeMatchItem === it.id;
+              return `
+                <button onclick="clickMatchItem('${it.id}')" class="btn-3d px-3 py-2 rounded-2xl border-4 font-bold flex items-center justify-center gap-3 ${
+                  isActive ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-slate-50'
+                }">
+                  <div class="shrink-0 flex items-center justify-center">${it.iconHtml}</div>
+                  <div class="flex flex-col items-start gap-0.5">
+                    <span>${it.name}</span>
+                    ${sel ? `<span class="px-3 py-0.5 rounded-full border-2 bg-indigo-100 border-indigo-400 text-indigo-900" style="font-size:1.3rem !important;">${sel}</span>` : '<span class="text-slate-400" style="font-size:1.2rem !important;">미선택</span>'}
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap justify-center gap-4 pt-1">
+            ${mats.map(m => `
+              <button onclick="assignMatchMaterial('${m}')" class="btn-3d font-game px-7 py-2 rounded-2xl border-4 shadow ${unifiedMatCls}">
+                ${m}
+              </button>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function clickMatchItem(id) {
+      sfxClick();
+      activeMatchItem = activeMatchItem === id ? null : id;
+      renderQuestion(true);
+    }
+
+    function assignMatchMaterial(mat) {
+      if (!activeMatchItem) {
+        showToast("먼저 위에서 물체를 하나 선택해 주세요!");
+        return;
+      }
+      sfxClick();
+      matchSelections[activeMatchItem] = mat;
+      activeMatchItem = null;
+      renderQuestion(true);
+    }
+
+    function renderSoundCompareUI() {
+      const rows = [
+        {
+          key: 'drum',
+          icon: '🥁',
+          name: '① 북 소리',
+          first: 'drum_soft',
+          second: 'drum_loud',
+          options: ['더 큰 소리', '더 작은 소리'],
+          answer: '더 큰 소리'
+        },
+        {
+          key: 'glock',
+          icon: '🎶',
+          name: '② 글로켄슈필',
+          first: 'glock_low',
+          second: 'glock_high',
+          options: ['더 높은 소리', '더 낮은 소리'],
+          answer: '더 높은 소리'
+        },
+        {
+          key: 'kalimba',
+          icon: '🎵',
+          name: '③ 칼림바',
+          first: 'kalimba_high_loud',
+          second: 'kalimba_low_soft',
+          options: ['더 크고 높은 소리', '더 작고 낮은 소리'],
+          answer: '더 작고 낮은 소리'
+        }
+      ];
+
+      return `
+        <div class="space-y-2">
+          <p class="text-slate-600 font-bold">
+            처음 소리와 다음 소리를 듣고 소리의 변화를 골라 보세요!
+          </p>
+          <div class="space-y-2">
+            ${rows.map(r => {
+              const sel = soundCompareSelections[r.key];
+              return `
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl px-3 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="hint-img-sm shrink-0">${r.icon}</span>
+                    <span class="font-game text-slate-800 min-w-[130px]">${r.name}</span>
+                    <button onclick="playSoundDemo('${r.first}')" class="btn-3d font-game bg-indigo-500 hover:bg-indigo-400 text-white px-3 py-1 rounded-xl border-b-2 border-indigo-700 shadow">
+                      1️⃣ 처음
+                    </button>
+                    <button onclick="playSoundDemo('${r.second}')" class="btn-3d font-game bg-indigo-500 hover:bg-indigo-400 text-white px-3 py-1 rounded-xl border-b-2 border-indigo-700 shadow">
+                      2️⃣ 다음
+                    </button>
+                    <button onclick="playCompareSeq('${r.key}','${r.first}','${r.second}')" class="btn-3d font-game bg-slate-700 hover:bg-slate-600 text-white px-3 py-1 rounded-xl border-b-2 border-slate-900 shadow">
+                      ▶ 연속
+                    </button>
+                    <div id="wave-${r.key}" class="flex items-center gap-1.5 px-2.5 py-1 bg-white rounded-xl border-2 border-slate-200 h-12 shrink-0 shadow-inner">
+                      <span class="wave-bar-row bg-indigo-500" style="animation-delay:0s;"></span>
+                      <span class="wave-bar-row bg-indigo-500" style="animation-delay:0.06s;"></span>
+                      <span class="wave-bar-row bg-indigo-500" style="animation-delay:0.12s;"></span>
+                      <span class="wave-bar-row bg-indigo-500" style="animation-delay:0.18s;"></span>
+                      <span class="wave-bar-row bg-indigo-500" style="animation-delay:0.24s;"></span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    ${r.options.map(opt => {
+                      const isPicked = sel === opt;
+                      const isCorrect = soundCompareRevealed && opt === r.answer;
+                      let cls = 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100';
+                      if (isCorrect) {
+                        cls = 'bg-emerald-500 border-emerald-700 text-white shadow-[0_3px_0_#047857] ring-2 ring-emerald-300';
+                      } else if (isPicked) {
+                        cls = 'bg-blue-500 border-blue-700 text-white shadow-[0_3px_0_#1d4ed8]';
+                      }
+                      return `
+                        <button onclick="selectSoundCompare('${r.key}','${opt}')" class="btn-3d font-game px-3.5 py-1 rounded-xl border-2 transition ${cls}">
+                          ${isCorrect ? '✅ ' : (isPicked ? '👉 ' : '')}${opt}
+                        </button>`;
+                    }).join('')}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function selectSoundCompare(row, opt) {
+      sfxClick();
+      soundCompareSelections[row] = opt;
+      renderQuestion(true);
+    }
+
+    /* ============================================================
+       6. 정답 보기 & 문제 이동 (다음 문제 클릭 시 60초 자동 타이머 시작!)
+    ============================================================ */
+    function revealAnswer() {
+      sfxReveal();
+      const q = stages[currentStageIdx].questions[currentQIdx];
+      const qBody = document.getElementById('q-body');
+
+      // 1단원 2번 매칭 자동 정답
+      if (q.specialType === 'match') {
+        q.items.forEach(it => { matchSelections[it.id] = it.target; });
+        renderQuestion(true);
+        return;
+      }
+      // 3단원 4번 소리 비교 자동 정답
+      if (q.specialType === 'soundCompare') {
+        soundCompareRevealed = true;
+        renderQuestion(true);
+        return;
+      }
+      // 4단원 5번 칩 구분 하이라이트 (별도 큰 박스로 밀어내지 않고 칩 자체에 정답 표시!)
+      if (q.specialType === 'chipFilter' && q.correctChips) {
+        qBody.querySelectorAll('.word-chip').forEach(chip => {
+          const w = chip.getAttribute('data-word');
+          if (q.correctChips.includes(w)) {
+            chip.classList.add('chip-correct');
+            if (!chip.textContent.startsWith('✅ ')) chip.textContent = '✅ ' + w;
+          } else {
+            chip.classList.add('chip-other');
+          }
+        });
+        qBody.querySelectorAll('.answer-note').forEach(el => el.classList.remove('hidden'));
+        return;
+      }
+
+      // 빈칸 모두 공개
+      qBody.querySelectorAll('.blank-box').forEach(el => el.classList.add('revealed'));
+      // 서술형 예시 공개
+      qBody.querySelectorAll('.answer-note').forEach(el => el.classList.remove('hidden'));
+    }
+
+    function prevQuestion() {
+      if (currentQIdx > 0) {
+        sfxClick();
+        currentQIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      const st = stages[currentStageIdx];
+      if (currentQIdx < st.questions.length - 1) {
+        sfxClick();
+        currentQIdx++;
+        renderQuestion();
+        startAutoTimer(60);
+
+        // 문제 넘어갈 때도 보스 체력 상태에 맞춰 새로운 대사 출력
+        const dlg = bossDialogues[st.bossKey];
+        if (dlg && currentBossHp > 0) {
+          const isLow = (currentBossHp / st.maxHp) <= 0.4;
+          const pool = isLow ? dlg.lowHp : dlg.taunts;
+          setBossSpeech(pickUnique(pool, lastBossSpeech), isLow ? 'lowHp' : 'normal');
+        }
+      } else {
+        showToast("이 스테이지의 마지막 문제예요! 보스를 격파하세요!");
+      }
+    }
+
+    /* ============================================================
+       7. 보스 공격 / 반격 / HP 연출
+    ============================================================ */
+    function attackSelectedGroups() {
+      if (selectedGroups.size === 0) {
+        showToast("아래에서 정답을 맞힌 모둠을 먼저 체크해 주세요!");
+        return;
+      }
+      const dmg = selectedGroups.size;
+      selectedGroups.forEach(idx => { groupScores[idx] += 1; });
+      applyDamageToBoss(dmg, false);
+      selectedGroups.clear();
+      renderGroupButtons();
+    }
+
+    function attackAllGroups() {
+      for (let i = 0; i < groupCount; i++) groupScores[i] += 1;
+      applyDamageToBoss(groupCount, false);
+      selectedGroups.clear();
+      renderGroupButtons();
+    }
+
+    function specialAttack() {
+      const count = selectedGroups.size > 0 ? selectedGroups.size : 2;
+      const dmg = count * 3;
+      if (selectedGroups.size > 0) {
+        selectedGroups.forEach(idx => { groupScores[idx] += 3; });
+      }
+      applyDamageToBoss(dmg, true);
+      selectedGroups.clear();
+      renderGroupButtons();
+    }
+
+    /* 타격 스파크/이모지 폭발 연출 */
+    function spawnHitParticles(isSpecial) {
+      const fxLayer = document.getElementById('fx-layer');
+      if (!fxLayer) return;
+
+      // 충격파 링
+      const ring = document.createElement('div');
+      ring.className = `shockwave-ring border-solid ${isSpecial ? 'border-yellow-300' : 'border-rose-400'}`;
+      fxLayer.appendChild(ring);
+      setTimeout(() => ring.remove(), 600);
+
+      const icons = isSpecial
+        ? ['🔥', '💥', '⚡', '🌟', '💫', '✨', '🔥', '💥', '⭐', '⚡']
+        : ['💥', '⚡', '⭐', '✨', '💫', '💢'];
+      const count = isSpecial ? 10 : 6;
+
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'hit-particle font-game select-none';
+        p.style.fontSize = isSpecial ? '2.4rem' : '1.9rem';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.45 - 0.22);
+        const dist = (isSpecial ? 95 : 72) + Math.random() * 42;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        const rot = Math.floor(Math.random() * 160 - 80) + 'deg';
+        p.style.setProperty('--tx', `${tx}px`);
+        p.style.setProperty('--ty', `${ty}px`);
+        p.style.setProperty('--rot', rot);
+        p.textContent = icons[i % icons.length];
+        fxLayer.appendChild(p);
+        setTimeout(() => p.remove(), 780);
+      }
+    }
+
+    function triggerHurtExpression(duration = 1250) {
+      const avatar = document.getElementById('boss-avatar');
+      if (!avatar) return;
+      avatar.classList.add('boss-hurt');
+      clearTimeout(hurtFaceTimer);
+      hurtFaceTimer = setTimeout(() => {
+        if (currentBossHp > 0) {
+          avatar.classList.remove('boss-hurt');
+        }
+      }, duration);
+    }
+
+    function applyDamageToBoss(dmg, isSpecial) {
+      if (isSpecial) sfxSpecial();
+      else sfxHit();
+
+      const st = stages[currentStageIdx];
+      const dlg = bossDialogues[st.bossKey];
+
+      currentBossHp = Math.max(0, currentBossHp - dmg);
+      updateHpUI();
+
+      // 피격 표정(> <) + 스파크 폭발 + 흔들림 애니메이션
+      const avatar = document.getElementById('boss-avatar');
+      avatar.classList.remove('boss-hit', 'boss-special-hit', 'boss-lunge');
+      void avatar.offsetWidth;
+
+      if (currentBossHp === 0) {
+        avatar.classList.add('boss-ko');
+      } else {
+        avatar.classList.add(isSpecial ? 'boss-special-hit' : 'boss-hit');
+        triggerHurtExpression(isSpecial ? 1600 : 1200);
+      }
+      spawnHitParticles(isSpecial);
+
+      // 매번 바뀌는 타격 문구 + 데미지 숫자 팝업
+      const layer = document.getElementById('damage-layer');
+      const pop = document.createElement('div');
+      const actionWord = isSpecial
+        ? pickUnique(specialHitWords, lastHitWord)
+        : pickUnique(normalHitWords, lastHitWord);
+      lastHitWord = actionWord;
+
+      pop.className = `dmg-popup absolute flex flex-col items-center whitespace-nowrap font-game drop-shadow-[0_4px_0_rgba(0,0,0,0.85)] ${
+        isSpecial ? 'text-yellow-300' : 'text-rose-500'
+      }`;
+      pop.innerHTML = `
+        <span class="text-xl sm:text-2xl px-3 py-0.5 rounded-full bg-slate-900/85 text-yellow-200 border border-yellow-300 mb-0.5">${actionWord}</span>
+        <span class="text-5xl sm:text-6xl">${isSpecial ? `🔥 -${dmg}!` : `-${dmg}`}</span>
+      `;
+      layer.appendChild(pop);
+      setTimeout(() => pop.remove(), 1050);
+
+      // 공격받을 때마다 계속 바뀌는 보스 대사!
+      if (currentBossHp === 0) {
+        setBossSpeech(dlg.defeat, 'special');
+        stopTimer();
+        setTimeout(() => onBossDefeated(), 900);
+      } else if (isSpecial) {
+        setBossSpeech(pickUnique(dlg.specials, lastBossSpeech), 'special');
+      } else {
+        const hpRatio = currentBossHp / st.maxHp;
+        // 체력이 35% 이하로 떨어지면 위기 대사와 피격 대사를 섞어서 더 다채롭게 출력
+        const pool = hpRatio <= 0.35 ? [...dlg.hits, ...dlg.lowHp] : dlg.hits;
+        setBossSpeech(pickUnique(pool, lastBossSpeech), hpRatio <= 0.35 ? 'lowHp' : 'hit');
+      }
+    }
+
+    function bossCounterAttack() {
+      sfxWrong();
+      const st = stages[currentStageIdx];
+      const dlg = bossDialogues[st.bossKey];
+
+      hearts = Math.max(0, hearts - 1);
+      document.getElementById('hud-hearts').textContent = hearts > 0 ? '🛡️'.repeat(hearts) : '⚠️ 위험!';
+
+      // 보스 반격 돌진 모션 & 반격 대사 랜덤 변경
+      const avatar = document.getElementById('boss-avatar');
+      avatar.classList.remove('boss-hit', 'boss-special-hit', 'boss-lunge');
+      void avatar.offsetWidth;
+      avatar.classList.add('boss-lunge');
+
+      setBossSpeech(pickUnique(dlg.counters, lastBossSpeech), 'counter');
+      showToast(hearts === 0 ? "방어막이 모두 깨졌어요! 힘내서 반격하자!" : "보스 반격! 방어막 -1");
+    }
+
+    function updateHpUI() {
+      const st = stages[currentStageIdx];
+      const pct = (currentBossHp / st.maxHp) * 100;
+      document.getElementById('hud-boss-hp-bar').style.width = `${pct}%`;
+      document.getElementById('hud-boss-hp-text').textContent = `HP ${currentBossHp} / ${st.maxHp}`;
+
+      // 보스 위기 모드(체력 40% 이하) 시각 연출 토글
+      const isLow = currentBossHp > 0 && pct <= 40;
+      const avatar = document.getElementById('boss-avatar');
+      const aura = document.getElementById('boss-danger-aura');
+      const badge = document.getElementById('boss-status-badge');
+      const stageCard = document.getElementById('boss-stage-card');
+
+      if (avatar) avatar.classList.toggle('boss-enraged', isLow);
+      if (aura) aura.classList.toggle('hidden', !isLow);
+      if (badge) badge.classList.toggle('hidden', !isLow);
+      if (stageCard) {
+        stageCard.classList.toggle('border-rose-400', isLow);
+        stageCard.classList.toggle('bg-rose-50/90', isLow);
+        stageCard.classList.toggle('border-white', !isLow);
+        stageCard.classList.toggle('bg-white/85', !isLow);
+      }
+    }
+
+    function testBossBounce() {
+      sfxClick();
+      const st = stages[currentStageIdx];
+      const dlg = bossDialogues[st.bossKey];
+      const avatar = document.getElementById('boss-avatar');
+      avatar.classList.remove('boss-hit', 'boss-lunge');
+      void avatar.offsetWidth;
+      avatar.classList.add('boss-hit');
+      triggerHurtExpression(700);
+      spawnHitParticles(false);
+      if (dlg && currentBossHp > 0) {
+        setBossSpeech(pickUnique(dlg.pokes, lastBossSpeech), 'normal');
+      }
+    }
+
+    function onBossDefeated() {
+      sfxFanfare();
+      if (currentStageIdx < stages.length - 1) {
+        const st = stages[currentStageIdx];
+        document.getElementById('stage-clear-title').textContent = `${st.bossName} 격파!`;
+        document.getElementById('stage-clear-desc').textContent = `다음은 Stage ${st.stageNum + 1} (${stages[currentStageIdx + 1].unit})입니다!`;
+        document.getElementById('stage-clear-modal').classList.remove('hidden');
+      } else {
+        showEnding();
+      }
+    }
+
+    function goNextStage() {
+      sfxClick();
+      document.getElementById('stage-clear-modal').classList.add('hidden');
+      loadStage(currentStageIdx + 1);
+      startAutoTimer(60);
+    }
+
+    /* ============================================================
+       8. 타이머 (자동 시작 + 카운트다운 알림 + 종료 시 큰 알람)
+    ============================================================ */
+    function updateTimerVisual() {
+      const disp = document.getElementById('timer-display');
+      const box = document.getElementById('timer-box');
+      disp.textContent = timerSeconds;
+      if (timerSeconds <= 10 && timerSeconds > 0 && timerRunning) {
+        disp.className = 'font-game text-xl sm:text-2xl text-rose-400 w-10 text-center animate-pulse';
+        box.classList.add('border-rose-500');
+        box.classList.remove('border-slate-600');
+      } else if (timerSeconds === 0) {
+        disp.className = 'font-game text-xl sm:text-2xl text-rose-500 w-10 text-center';
+        box.classList.add('border-rose-500');
+        box.classList.remove('border-slate-600');
+      } else {
+        disp.className = 'font-game text-xl sm:text-2xl text-emerald-300 w-10 text-center';
+        box.classList.remove('border-rose-500');
+        box.classList.add('border-slate-600');
+      }
+    }
+
+    function startAutoTimer(sec = 60) {
+      stopTimer();
+      timerSeconds = sec;
+      timerRunning = true;
+      document.getElementById('btn-timer-toggle').textContent = '정지';
+      updateTimerVisual();
+      runTimerLoop();
+    }
+
+    function runTimerLoop() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerVisual();
+
+          // 종료 5초 전부터 똑딱 카운트다운 알림음
+          if (timerSeconds > 0 && timerSeconds <= 5) {
+            sfxTick(timerSeconds <= 2);
+          }
+
+          if (timerSeconds === 0) {
+            stopTimer();
+            updateTimerVisual();
+            sfxTimeUp();
+            showToast("⏰ 60초 시간 종료! 모든 모둠은 정답 판을 들어 주세요!");
+          }
+        }
+      }, 1000);
+    }
+
+    function setTimer(sec) {
+      sfxClick();
+      stopTimer();
+      timerSeconds = sec;
+      updateTimerVisual();
+    }
+
+    function toggleTimer() {
+      sfxClick();
+      if (timerRunning) {
+        stopTimer();
+      } else {
+        if (timerSeconds === 0) timerSeconds = 60;
+        timerRunning = true;
+        document.getElementById('btn-timer-toggle').textContent = '정지';
+        updateTimerVisual();
+        runTimerLoop();
+      }
+    }
+
+    function stopTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      const btn = document.getElementById('btn-timer-toggle');
+      if (btn) btn.textContent = '시작';
+    }
+
+    function resetTimer() {
+      setTimer(60);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function showEnding() {
+      stopTimer();
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.remove('hidden');
+
+      const sumEl = document.getElementById('ending-score-summary');
+      sumEl.innerHTML = groupScores.map((sc, i) => `
+        <div class="bg-white border-2 border-indigo-300 px-5 py-2.5 rounded-xl font-game text-2xl sm:text-3xl text-indigo-800 shadow-sm">
+          ${i + 1}모둠: <span class="text-rose-500">${sc}</span>점
+        </div>
+      `).join('');
+
+      startConfetti();
+    }
+
+    /* 간단한 폭죽 애니메이션 */
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#facc15', '#f43f5e', '#38bdf8', '#4ade80', '#a855f7', '#fb923c'];
+      const particles = Array.from({ length: 140 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * Math.PI
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.08;
+          if (p.y > canvas.height) { p.y = -15; p.x = Math.random() * canvas.width; }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+  </script>
+</body>
+</html>
